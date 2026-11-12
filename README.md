@@ -28,6 +28,7 @@ rules and IDS.
   [geometry](#how-geometry-is-stored),
   [where the products are](#where-the-products-are),
   [export](#how-a-model-is-exported),
+  [a model in IfcOpenShell](#a-model-in-ifcopenshell),
   [comparing two files](#when-two-files-hold-the-same-model),
   [validation](#validation),
   [pointing at an instance](#pointing-at-an-instance),
@@ -484,6 +485,51 @@ is written a line at a time from the graph's pages, in order of id, so its size
 does not decide the memory it takes. An export stops if the blocks do not hold
 the number of instances the conversion put in them, since a file without them
 could not be told from a right one.
+
+## A model in IfcOpenShell
+
+**In short:** a program can use IfcOpenShell's own tools on a model in the database,
+with no file in between. What IfcOpenShell cannot hold is said, not hidden.
+
+**In detail:**
+
+`run_task(graph, model_id, task, arguments)` in `ifc_db.ifcopenshell_file` builds
+the model as an `ifcopenshell.file` in a process of its own and runs a task on it
+there. No STEP text is written or read: the worker takes the records an export
+reads out of the graph, so any database will do, makes each instance with its
+STEP id through IfcOpenShell's API, sets the header and every attribute, and
+reads each value back. An `ifcopenshell.file` cannot leave the process it was
+made in, so the task goes to the model, and its answer comes back as JSON.
+
+A task is a function `(model, arguments)`. Two come with IFC-DB:
+`ifc_db.ifcopenshell_file:classes`, the number of instances of each class, and
+`ifc_db.ifcopenshell_file:psets`, IfcOpenShell's `get_psets` for every object and
+type, or for the GlobalIds in `{"global_ids": [...]}`. Any other function has to
+be named by the program first, with `register_task("module:function")`, so that a
+name from a request or a file cannot run code.
+
+IfcOpenShell's model is not lossless, so the graph stays the archive. The answer's
+`unheld` counts what IfcOpenShell could not hold, by kind, and lists the first 100
+places by STEP id and attribute:
+
+- An enumeration value the schema does not have, such as `.NULLENUM.`, and `$` in
+  a list are refused, and left out. So are a REAL beyond a double, a string with
+  half of a surrogate pair, `*` where the schema derives nothing, and a reference
+  to an instance the model does not have.
+- A complex instance, an instance of a class the schema does not have, and an id
+  above 2³¹ − 1 are not made. An instance with another number of attributes than
+  its class is made but not filled in, and so is one whose node holds what IFC
+  has no value for, such as a date.
+- A string with bytes above 0x7F, which STEP does not allow, is left out, since
+  its encoding is not known.
+- A string with a NUL in it is cut off there, an INTEGER where the schema has a
+  REAL becomes a REAL, and `$` where the schema derives the value becomes `*`;
+  each is kept as IfcOpenShell holds it, and said.
+
+A binary value comes through as its bits, which IfcOpenShell's reader of STEP
+text gets wrong. On every test file the model has the same instances, ids,
+values and header as `ifcopenshell.open` makes of the file, and nothing is
+unheld.
 
 ## When two files hold the same model
 
@@ -950,6 +996,7 @@ POSIX and 5 million instances, unless others are given.
 | Make the keys and indexes | `ensure_schema(graph, "neo4j" or "memgraph")` in `ifc_db.graph` |
 | Put a file in | `import_file(graph, path, model_id)` in `ifc_db.files`; `geometry_in_blocks=True` or `include_geometry=True` for the other forms, `lossless=False` for the ordinary form |
 | Write it back | `export_file(graph, model_id, path)` in `ifc_db.files` |
+| Run IfcOpenShell on it, without a file | `run_task(graph, model_id, "module:function", arguments)` in `ifc_db.ifcopenshell_file`, after `register_task("module:function")` for a task not of IFC-DB; `run_task_on_records` for an export's records |
 | Take a model out | `delete_model(graph, model_id)` in `ifc_db.importer` |
 | Read a model's record | `model_facts(graph, model_id)` in `ifc_db.importer` |
 | List the models | `models(graph)` in `ifc_db.importer`: each model's id and whether it is all in the graph |
@@ -978,6 +1025,7 @@ The command lines, each in a process of its own:
 |---|---|
 | `python -m ifc_db.worker IFC OUT [--lossless] [--include-geometry \| --geometry-in-blocks]` | converts a file to records |
 | `python -m ifc_db.writer RECORDS OUT` | writes records as a file |
+| `python -m ifc_db.ifcopenshell_file RECORDS MODULE:FUNCTION [--arguments JSON]` | builds the records as an `ifcopenshell.file` and runs the function on it |
 | `python -m ifc_db.spatial IFC OUT [--threads T]` | writes the geometry's file: meshes, matrices and boxes |
 | `python -m ifc_db.ifcx read FILE... OUT`, `write RECORDS OUT` and `overlay BASE RECORDS OUT --layer-id ID` | reads and writes IFC5 files and layers |
 | `python -m ifc_db.equivalence A B [--geometry]` | compares two files |
