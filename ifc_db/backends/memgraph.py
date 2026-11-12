@@ -46,6 +46,7 @@ _TYPES = {"real": "FLOAT", "integer": "INTEGER", "string": "STRING", "boolean": 
 _VALUES = ("scalar", "list", "nested")
 _REFERENCES = ("ref", "reflist", "refgrid", "select", "selectlist")
 _REFUSAL = 300  # the most of a refusal's text that is kept
+_SHOWN = {"BOOL": "BOOLEAN"}  # SHOW CONSTRAINT INFO's name of a type, where it is not the one CREATE and DROP take
 
 
 class MemgraphBackend(CypherBackend):
@@ -121,7 +122,9 @@ class MemgraphBackend(CypherBackend):
             report["disagreed"] = len(alone - set(wanted))
         there = await self._constraints()
         for constraint in there - set(wanted):
-            await self._drop(constraint)
+            why = await self._drop(constraint)
+            if why is not None:
+                report["refused"].append({"constraint": constraint.statement("DROP"), "why": why})
         for constraint in wanted:
             if constraint not in there:
                 if constraint.enum:
@@ -146,11 +149,13 @@ class MemgraphBackend(CypherBackend):
     async def drop_constraints(self) -> int:
         """Take away what :meth:`apply_constraints` made, so that a file that breaks the schema can be loaded again:
         its constraints and its trigger, with ENUM values turned back into words. The ENUM types stay, and so do the
-        constraints of :func:`~ifc_db.graph.ensure_schema`. Returns how many constraints were taken away."""
+        constraints of :func:`~ifc_db.graph.ensure_schema`. Returns how many constraints were taken away, and raises
+        when one stays, since it would refuse the next load."""
         there = await self._constraints()
-        for constraint in there:
-            await self._drop(constraint)
+        refused = [why for constraint in there if (why := await self._drop(constraint)) is not None]
         await self._drop_trigger()
+        if refused:
+            raise RuntimeError(f"{len(refused)} of Memgraph's constraints could not be taken away: {refused[0]}")
         return len(there)
 
     async def _drop_trigger(self) -> None:
@@ -194,7 +199,7 @@ class MemgraphBackend(CypherBackend):
             elif kind == "unique":
                 found.add(Constraint("unique", label, tuple(sorted(names))))
             elif kind == "data_type":
-                data_type = str(row.get("data_type"))
+                data_type = _SHOWN.get(str(row.get("data_type")), str(row.get("data_type")))
                 found.add(Constraint("typed", label, names, data_type, "?" if data_type == "ENUM" else ""))
         return found
 
@@ -207,10 +212,12 @@ class MemgraphBackend(CypherBackend):
             result = await session.run(statement)
             return [record.data() async for record in result]
 
-    async def _drop(self, constraint: Constraint) -> None:
-        await self._ddl(constraint.statement("DROP"))
-        if constraint.enum:
+    async def _drop(self, constraint: Constraint) -> str | None:
+        """Drop a constraint, and turn its ENUM values back into words. Returns why Memgraph refused, or None."""
+        why = await self._ddl(constraint.statement("DROP"))
+        if why is None and constraint.enum:
             await self._as_words(constraint)
+        return why
 
     async def _as_enum(self, constraint: Constraint) -> None:
         """The words of an enumeration as its ENUM values, where they are words of it; any other value stays as it is,
