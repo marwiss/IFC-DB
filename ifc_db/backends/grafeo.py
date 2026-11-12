@@ -44,6 +44,20 @@ IDLE_SECONDS = 15.0  # a connection that has stood idle longer is opened anew, b
 BLOCK_BATCH = 100  # blocks are deleted a few at a time, for each holds a lot of text
 _CODE = re.compile(r"GRAFEO-[A-Z]+[0-9]+")
 
+# Spatial layer
+_BOXES = ("bbox_min", "bbox_max", "bbox_centre")
+_OVERLAPPING = (
+    "MATCH (a:Entity {model_id: $model}) WHERE a.bbox_centre IS NOT NULL AND NOT (a.ifc_class IN $exclude) "
+    "MATCH (b:Entity {model_id: $other}) WHERE b.bbox_centre IS NOT NULL AND NOT (b.ifc_class IN $exclude) "
+    "AND ($other <> $model OR a.step_id < b.step_id) "
+    + " ".join(
+        f"AND a.bbox_min[{axis}] <= b.bbox_max[{axis}] + $c AND b.bbox_min[{axis}] <= a.bbox_max[{axis}] + $c"
+        for axis in range(3)
+    )
+    + " RETURN a.step_id AS step, a.GlobalId AS global_id, a.ifc_class AS ifc_class, b.step_id AS other_step, "
+    "b.GlobalId AS other_global_id, b.ifc_class AS other_ifc_class ORDER BY step, other_step"
+)
+
 
 class GrafeoError(RuntimeError):
     """Grafeo refused a statement, or gave no answer. ``status`` is the HTTP status, None without an answer, and
@@ -471,3 +485,52 @@ class GrafeoBackend(Backend):
                 id=model_id,
                 step="step",
             )
+
+    # Spatial layer: Grafeo has no points, so a box is three lists of numbers, [x, y, z], with no index of its own
+
+    async def count_products(self, model_id: str, products: Sequence[Mapping[str, Any]]) -> int:
+        rows = await self._http.query(
+            "FOR row IN $rows MATCH (p:Entity {id: row.id}) WHERE p.GlobalId = row.global_id RETURN count(p) AS n",
+            {},
+            [{"id": f"{model_id}:{product['step']}", "global_id": product["global_id"]} for product in products],
+        )
+        return sum(int(row["n"]) for row in rows)
+
+    async def clear_spatial(self, model_id: str) -> None:
+        """In batches of nodes found by their ``id``, as :meth:`delete_entities` takes them."""
+        rows = await self.run(
+            "MATCH (p:Entity {model_id: $id}) WHERE p.bbox_centre IS NOT NULL OR p.mesh_faces IS NOT NULL "
+            "RETURN p.id AS id",
+            id=model_id,
+        )
+        ids = [row["id"] for row in rows]
+        for start in range(0, len(ids), BATCH):
+            await self.run(
+                "FOR node_id IN $ids MATCH (p:Entity {id: node_id}) "
+                "REMOVE p.bbox_min, p.bbox_max, p.bbox_centre, p.mesh_points, p.mesh_faces",
+                ids=ids[start : start + BATCH],
+            )
+
+    async def set_boxes(self, model_id: str, boxes: Sequence[Mapping[str, Any]]) -> None:
+        await self._each(
+            "FOR row IN $rows MATCH (p:Entity {id: row.id}) "
+            "SET p.bbox_min = row.bbox_min, p.bbox_max = row.bbox_max, p.bbox_centre = row.bbox_centre",
+            [{"id": f"{model_id}:{box['step']}", **{key: box[key] for key in _BOXES}} for box in boxes],
+        )
+
+    async def set_meshes(self, model_id: str, meshes: Sequence[Mapping[str, Any]]) -> None:
+        await self._each(
+            "FOR row IN $rows MATCH (p:Entity {id: row.id}) SET p.mesh_points = row.points, p.mesh_faces = row.faces",
+            [{"id": f"{model_id}:{mesh['step']}", "points": mesh["points"], "faces": mesh["faces"]} for mesh in meshes],
+        )
+
+    async def refresh_indexes(self) -> None:
+        """There is no index of the boxes to make anew."""
+
+    async def overlapping_boxes(
+        self, model_id: str, other_model_id: str, *, clearance: float, exclude: Sequence[str]
+    ) -> list[dict[str, Any]]:
+        """Every product of one model against every product of the other, on the numbers of their boxes."""
+        return await self.run(
+            _OVERLAPPING, model=model_id, other=other_model_id, exclude=list(exclude), c=float(clearance)
+        )

@@ -89,3 +89,36 @@ class Backend(abc.ABC):
     @abc.abstractmethod
     async def delete_record(self, model_id: str, *, keep: bool) -> None:
         """Remove the record of a STEP model, or, with ``keep``, only its ``imported_at``."""
+
+    # Spatial layer
+
+    @abc.abstractmethod
+    async def count_products(self, model_id: str, products: Sequence[Mapping[str, Any]]) -> int:
+        """How many of these products, each with its ``step`` and ``global_id``, are nodes of the model with that
+        GlobalId."""
+
+    @abc.abstractmethod
+    async def clear_spatial(self, model_id: str) -> None:
+        """Take the boxes and the meshes away from the model's nodes."""
+
+    @abc.abstractmethod
+    async def set_boxes(self, model_id: str, boxes: Sequence[Mapping[str, Any]]) -> None:
+        """Set ``bbox_min``, ``bbox_max`` and ``bbox_centre``, each ``[x, y, z]`` in a box, on the node ``step``."""
+
+    @abc.abstractmethod
+    async def set_meshes(self, model_id: str, meshes: Sequence[Mapping[str, Any]]) -> None:
+        """Set ``mesh_points`` from a mesh's ``points``, each ``[x, y, z]``, and ``mesh_faces`` from its ``faces`` on
+        the node ``step``. The core sends a few meshes at a time, for they are long."""
+
+    @abc.abstractmethod
+    async def refresh_indexes(self) -> None:
+        """Make the index of the boxes anew after they are set, where the database does not keep it up to date."""
+
+    @abc.abstractmethod
+    async def overlapping_boxes(
+        self, model_id: str, other_model_id: str, *, clearance: float, exclude: Sequence[str]
+    ) -> list[dict[str, Any]]:
+        """The pairs of products, one of ``model_id`` and one of ``other_model_id``, whose boxes overlap or come
+        within ``clearance`` of each other, leaving out the classes in ``exclude``; within one model, each pair once,
+        with the lower STEP id first. Each pair is ``{"step", "global_id", "ifc_class", "other_step",
+        "other_global_id", "other_ifc_class"}``, in the order of ``step`` and then ``other_step``."""

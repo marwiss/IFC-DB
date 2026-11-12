@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar
 
 from ifc_db.backends.cypher import CypherBackend
-from ifc_db.graph import UNIQUE, Graph
+from ifc_db.graph import UNIQUE, Graph, Neo4jGraph, rebuild_point_indexes
 from ifc_db.lossless import ALL_ARGUMENTS, TAGGED, TYPE_SUFFIX
 from ifc_db.plan import AttributePlan, Plan, plan_of
 from ifc_db.records import BATCH, NewEntity
@@ -243,6 +243,16 @@ class MemgraphBackend(CypherBackend):
                 f"UNWIND $rows AS row MATCH (n:Entity {{id: row.id}}) SET n.{name} = row.word",
                 rows=words[start : start + BATCH],
             )
+
+    # Spatial layer
+
+    async def refresh_indexes(self) -> None:
+        """Memgraph 3.14 does not keep a point index up to date: a point set after the index was made is not found
+        through it, so the index is made anew (ADR 0020). That needs a :class:`~ifc_db.graph.Neo4jGraph`, for its
+        ``ddl``."""
+        if not isinstance(self.graph, Neo4jGraph):
+            raise TypeError("making the point index anew needs a Neo4jGraph")
+        await rebuild_point_indexes(self.graph, "memgraph")
 
 
 @dataclass(frozen=True)

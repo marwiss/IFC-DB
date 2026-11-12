@@ -13,6 +13,7 @@ no extra. The boxes are derived: the writer reads only the schema's attributes, 
 the same with or without them. They follow the world's axes, not the element's, and suit selection and nearness.
 With ``meshes=True`` it also sets each product's mesh in project coordinates: ``mesh_points``, a list of 3D points, and
 ``mesh_faces``, three indices into them per triangle, so that Cypher can ask about every corner of a shape.
+Both go through the backend: Grafeo has no points, so there each point is a list ``[x, y, z]``, with no index.
 :func:`overlapping_boxes` lists the pairs of products whose boxes overlap, the candidates for a clash test, and
 :func:`geometry_issues` the products whose shape could not be built, as issues of a validation report.
 """
@@ -29,8 +30,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ifc_db.backends import Backend, as_backend
+from ifc_db.backends.cypher import CypherBackend
+from ifc_db.backends.memgraph import MemgraphBackend
 from ifc_db.files import DEFAULT_LIMITS, Limits, _now, run_worker
-from ifc_db.graph import Dialect, Graph, Neo4jGraph, is_whole, rebuild_point_indexes
+from ifc_db.graph import Dialect, Graph, Neo4jGraph, is_whole
 from ifc_db.records import BATCH
 
 FORMAT = "ifc-lpg-geometry"  # a file format's name, kept from the library's first name since others read it
@@ -391,65 +395,42 @@ def _product(record: dict[str, Any], number: int, with_meshes: bool = False) -> 
     return row
 
 
-_SET = ", ".join(
-    f"p.{key} = point({{x: row.{key}[0], y: row.{key}[1], z: row.{key}[2]}})"
-    for key in ("bbox_min", "bbox_max", "bbox_centre")
-)
-
-
 MESH_NUMBERS = 300_000  # the corners and indices of the meshes set in one transaction
 
 
 async def import_spatial(
-    graph: Graph, model_id: str, records_path: Path, *, dialect: Dialect | None = None, meshes: bool = False
+    graph: Graph | Backend,
+    model_id: str,
+    records_path: Path,
+    *,
+    dialect: Dialect | None = None,
+    meshes: bool = False,
 ) -> dict[str, Any]:
     """Set the boxes of ``records_path`` on the products of the model ``model_id``, in place of any from before.
 
     Every product must be a node of the model with the same GlobalId, or nothing is changed. Returns the counts.
     With ``meshes``, each product also gets its mesh in project coordinates, in metres: ``mesh_points`` and
-    ``mesh_faces``; they are long lists, and off by default. With ``dialect`` given, the point index is made anew
-    afterwards where the database does not keep it up to date (Memgraph 3.14); that needs a :class:`Neo4jGraph`, for
-    its ``ddl``."""
+    ``mesh_faces``; they are long lists, and off by default. ``graph`` is a graph that takes Cypher or a backend.
+    The point index is made anew afterwards where the database does not keep it up to date (Memgraph 3.14): with
+    ``dialect="memgraph"``, which then needs a :class:`Neo4jGraph`, for its ``ddl``, or on a Memgraph backend."""
     header, products, _failures, end, mesh_map = _read(records_path, with_meshes=meshes)
-    rows = await graph.run(
-        "MATCH (m:Model {id: $id}) RETURN m.state AS state, m.imported_at AS imported_at, m.format AS format",
-        id=model_id,
-    )
-    if not rows:
+    backend = as_backend(graph)
+    if dialect is not None and not isinstance(graph, Backend | Neo4jGraph):
+        raise SpatialError("making the point index anew needs a Neo4jGraph")
+    if dialect == "memgraph" and type(backend) is CypherBackend:  # a graph named by its dialect
+        backend = MemgraphBackend(backend.graph)
+    model = await backend.model(model_id)
+    if model is None:
         raise SpatialError("there is no such model")
-    if (rows[0]["format"] or "step") != "step" or not is_whole(rows[0]):
+    if (model.get("format") or "step") != "step" or not is_whole(model):
         raise SpatialError("the model is not a STEP model whose import is done")
-    for product in products:
-        product["id"] = f"{model_id}:{product['step']}"
-    found = 0
-    for start in range(0, len(products), BATCH):
-        answer = await graph.run(
-            "UNWIND $rows AS row MATCH (p:Entity {id: row.id}) WHERE p.GlobalId = row.global_id RETURN count(p) AS n",
-            rows=[{"id": p["id"], "global_id": p["global_id"]} for p in products[start : start + BATCH]],
-        )
-        found += int(answer[0]["n"]) if answer else 0
+    found = await backend.count_products(model_id, products)
     if found != len(products):
         raise SpatialError(f"{len(products) - found} of the {len(products)} products are not in the model")
-    while True:
-        answer = await graph.run(
-            "MATCH (p:Entity {model_id: $id}) WHERE p.bbox_centre IS NOT NULL OR p.mesh_faces IS NOT NULL "
-            "WITH p LIMIT $batch REMOVE p.bbox_min, p.bbox_max, p.bbox_centre, p.mesh_points, p.mesh_faces "
-            "RETURN count(*) AS n",
-            id=model_id,
-            batch=BATCH,
-        )
-        if not answer or int(answer[0]["n"]) < BATCH:
-            break
-    for start in range(0, len(products), BATCH):
-        await graph.run(
-            f"UNWIND $rows AS row MATCH (p:Entity {{id: row.id}}) SET {_SET}",
-            rows=[
-                {key: p[key] for key in ("id", "bbox_min", "bbox_max", "bbox_centre")}
-                for p in products[start : start + BATCH]
-            ],
-        )
+    await backend.clear_spatial(model_id)
+    await backend.set_boxes(model_id, products)
     if meshes:
-        await _set_meshes(graph, products, mesh_map)
+        await _set_meshes(backend, model_id, products, mesh_map)
     fields = {
         "spatial_at": _now(),
         "spatial_ifcopenshell": header.get("ifcopenshell"),
@@ -457,48 +438,28 @@ async def import_spatial(
         "spatial_failed": end["failed"],
         "spatial_meshes": meshes,
     }
-    await graph.run("MATCH (m:Model {id: $id}) SET m += $fields", id=model_id, fields=fields)
-    if dialect is not None:
-        if not isinstance(graph, Neo4jGraph):
-            raise SpatialError("making the point index anew needs a Neo4jGraph")
-        await rebuild_point_indexes(graph, dialect)
+    await backend.set_facts(model_id, fields)
+    await backend.refresh_indexes()
     return {"products": len(products), "meshes": end["meshes"], "failed": end["failed"]}
 
 
 async def _set_meshes(
-    graph: Graph, products: list[dict[str, Any]], found: dict[str, tuple[list[float], list[int]]]
+    backend: Backend, model_id: str, products: list[dict[str, Any]], found: dict[str, tuple[list[float], list[int]]]
 ) -> None:
+    """A few meshes at a time, for their corners in project coordinates take room."""
     rows: list[dict[str, Any]] = []
     numbers = 0
     for product in products:
         verts, faces = found[product["mesh"]]
-        rows.append({"id": product["id"], "points": world_points(verts, product["matrix"]), "faces": faces})
+        rows.append({"step": product["step"], "points": world_points(verts, product["matrix"]), "faces": faces})
         numbers += len(verts) + len(faces)
         if numbers >= MESH_NUMBERS or len(rows) >= BATCH or product is products[-1]:
-            await graph.run(
-                "UNWIND $rows AS row MATCH (p:Entity {id: row.id}) "
-                "SET p.mesh_points = [v IN row.points | point({x: v[0], y: v[1], z: v[2]})], p.mesh_faces = row.faces",
-                rows=rows,
-            )
+            await backend.set_meshes(model_id, rows)
             rows, numbers = [], 0
 
 
-_OVERLAPPING = (
-    "MATCH (a:Entity {model_id: $model}) WHERE a.bbox_centre IS NOT NULL AND NOT a.ifc_class IN $exclude "
-    "MATCH (b:Entity) WHERE point.withinBBox(b.bbox_centre, "
-    "point({x: a.bbox_min.x - $x, y: a.bbox_min.y - $y, z: a.bbox_min.z - $z}), "
-    "point({x: a.bbox_max.x + $x, y: a.bbox_max.y + $y, z: a.bbox_max.z + $z})) "
-    "AND b.model_id = $other AND NOT b.ifc_class IN $exclude AND ($other <> $model OR a.step_id < b.step_id) "
-    "AND a.bbox_min.x <= b.bbox_max.x + $c AND b.bbox_min.x <= a.bbox_max.x + $c "
-    "AND a.bbox_min.y <= b.bbox_max.y + $c AND b.bbox_min.y <= a.bbox_max.y + $c "
-    "AND a.bbox_min.z <= b.bbox_max.z + $c AND b.bbox_min.z <= a.bbox_max.z + $c "
-    "RETURN a.step_id AS step, a.GlobalId AS global_id, a.ifc_class AS ifc_class, b.step_id AS other_step, "
-    "b.GlobalId AS other_global_id, b.ifc_class AS other_ifc_class ORDER BY step, other_step"
-)
-
-
 async def overlapping_boxes(
-    graph: Graph,
+    graph: Graph | Backend,
     model_id: str,
     other_model_id: str | None = None,
     *,
@@ -510,21 +471,10 @@ async def overlapping_boxes(
     asks for that much overlap, which leaves out boxes that only touch. Products of the classes in ``exclude`` are left
     out. The pairs are candidates for a clash test on the shapes, which the boxes cannot settle.
 
-    The point index on ``bbox_centre`` finds each product's candidates: a box that overlaps another has its centre
-    within the other's box widened by half the largest box of the model."""
-    other = other_model_id or model_id
-    rows = await graph.run(
-        "MATCH (b:Entity {model_id: $other}) WHERE b.bbox_centre IS NOT NULL AND NOT b.ifc_class IN $exclude "
-        "RETURN max(b.bbox_max.x - b.bbox_min.x) AS x, max(b.bbox_max.y - b.bbox_min.y) AS y, "
-        "max(b.bbox_max.z - b.bbox_min.z) AS z",
-        other=other,
-        exclude=list(exclude),
-    )
-    if not rows or rows[0]["x"] is None:
-        return []
-    reach = {axis: rows[0][axis] / 2 + clearance + 1e-6 for axis in "xyz"}
-    return await graph.run(
-        _OVERLAPPING, model=model_id, other=other, exclude=list(exclude), c=float(clearance), **reach
+    On Neo4j and Memgraph the point index on ``bbox_centre`` finds each product's candidates; Grafeo compares the
+    numbers of every pair of boxes."""
+    return await as_backend(graph).overlapping_boxes(
+        model_id, other_model_id or model_id, clearance=float(clearance), exclude=tuple(exclude)
     )
 
 
@@ -546,7 +496,7 @@ async def spatial_file(
 
 
 async def add_spatial(
-    graph: Graph,
+    graph: Graph | Backend,
     source: Path,
     model_id: str,
     *,

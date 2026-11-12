@@ -15,6 +15,22 @@ BLOCK_BATCH = 100
 # A row of a list of points, built in Cypher, since the records are JSON and the package needs no driver of its own.
 _POINT = "CASE size(p) WHEN 2 THEN point({x: p[0], y: p[1]}) ELSE point({x: p[0], y: p[1], z: p[2]}) END"
 
+# Spatial layer
+_BOX = ("bbox_min", "bbox_max", "bbox_centre")
+_BOXES = ", ".join(f"p.{key} = point({{x: row.{key}[0], y: row.{key}[1], z: row.{key}[2]}})" for key in _BOX)
+_OVERLAPPING = (
+    "MATCH (a:Entity {model_id: $model}) WHERE a.bbox_centre IS NOT NULL AND NOT a.ifc_class IN $exclude "
+    "MATCH (b:Entity) WHERE point.withinBBox(b.bbox_centre, "
+    "point({x: a.bbox_min.x - $x, y: a.bbox_min.y - $y, z: a.bbox_min.z - $z}), "
+    "point({x: a.bbox_max.x + $x, y: a.bbox_max.y + $y, z: a.bbox_max.z + $z})) "
+    "AND b.model_id = $other AND NOT b.ifc_class IN $exclude AND ($other <> $model OR a.step_id < b.step_id) "
+    "AND a.bbox_min.x <= b.bbox_max.x + $c AND b.bbox_min.x <= a.bbox_max.x + $c "
+    "AND a.bbox_min.y <= b.bbox_max.y + $c AND b.bbox_min.y <= a.bbox_max.y + $c "
+    "AND a.bbox_min.z <= b.bbox_max.z + $c AND b.bbox_min.z <= a.bbox_max.z + $c "
+    "RETURN a.step_id AS step, a.GlobalId AS global_id, a.ifc_class AS ifc_class, b.step_id AS other_step, "
+    "b.GlobalId AS other_global_id, b.ifc_class AS other_ifc_class ORDER BY step, other_step"
+)
+
 
 class CypherBackend(Backend):
     """A graph that takes Cypher: Neo4j, Memgraph, or a program's own graph with the same ``run``."""
@@ -172,3 +188,73 @@ class CypherBackend(Backend):
                 "MATCH (m:Model {id: $model_id}) WHERE coalesce(m.format, 'step') = 'step' DETACH DELETE m",
                 model_id=model_id,
             )
+
+    # Spatial layer: the boxes as 3D points, with a point index on bbox_centre
+
+    async def count_products(self, model_id: str, products: Sequence[Mapping[str, Any]]) -> int:
+        found = 0
+        for start in range(0, len(products), BATCH):
+            answer = await self.graph.run(
+                "UNWIND $rows AS row MATCH (p:Entity {id: row.id}) WHERE p.GlobalId = row.global_id "
+                "RETURN count(p) AS n",
+                rows=[
+                    {"id": f"{model_id}:{p['step']}", "global_id": p["global_id"]}
+                    for p in products[start : start + BATCH]
+                ],
+            )
+            found += int(answer[0]["n"]) if answer else 0
+        return found
+
+    async def clear_spatial(self, model_id: str) -> None:
+        while True:
+            answer = await self.graph.run(
+                "MATCH (p:Entity {model_id: $id}) WHERE p.bbox_centre IS NOT NULL OR p.mesh_faces IS NOT NULL "
+                "WITH p LIMIT $batch REMOVE p.bbox_min, p.bbox_max, p.bbox_centre, p.mesh_points, p.mesh_faces "
+                "RETURN count(*) AS n",
+                id=model_id,
+                batch=BATCH,
+            )
+            if not answer or int(answer[0]["n"]) < BATCH:
+                return
+
+    async def set_boxes(self, model_id: str, boxes: Sequence[Mapping[str, Any]]) -> None:
+        for start in range(0, len(boxes), BATCH):
+            await self.graph.run(
+                f"UNWIND $rows AS row MATCH (p:Entity {{id: row.id}}) SET {_BOXES}",
+                rows=[
+                    {"id": f"{model_id}:{box['step']}", **{key: box[key] for key in _BOX}}
+                    for box in boxes[start : start + BATCH]
+                ],
+            )
+
+    async def set_meshes(self, model_id: str, meshes: Sequence[Mapping[str, Any]]) -> None:
+        await self.graph.run(
+            "UNWIND $rows AS row MATCH (p:Entity {id: row.id}) "
+            "SET p.mesh_points = [v IN row.points | point({x: v[0], y: v[1], z: v[2]})], p.mesh_faces = row.faces",
+            rows=[
+                {"id": f"{model_id}:{mesh['step']}", "points": mesh["points"], "faces": mesh["faces"]}
+                for mesh in meshes
+            ],
+        )
+
+    async def refresh_indexes(self) -> None:
+        """Neo4j keeps its point index up to date."""
+
+    async def overlapping_boxes(
+        self, model_id: str, other_model_id: str, *, clearance: float, exclude: Sequence[str]
+    ) -> list[dict[str, Any]]:
+        """The point index on ``bbox_centre`` finds each product's candidates: a box that overlaps another has its
+        centre within the other's box widened by half the largest box of the model."""
+        rows = await self.graph.run(
+            "MATCH (b:Entity {model_id: $other}) WHERE b.bbox_centre IS NOT NULL AND NOT b.ifc_class IN $exclude "
+            "RETURN max(b.bbox_max.x - b.bbox_min.x) AS x, max(b.bbox_max.y - b.bbox_min.y) AS y, "
+            "max(b.bbox_max.z - b.bbox_min.z) AS z",
+            other=other_model_id,
+            exclude=list(exclude),
+        )
+        if not rows or rows[0]["x"] is None:
+            return []
+        reach = {axis: rows[0][axis] / 2 + clearance + 1e-6 for axis in "xyz"}
+        return await self.graph.run(
+            _OVERLAPPING, model=model_id, other=other_model_id, exclude=list(exclude), c=float(clearance), **reach
+        )

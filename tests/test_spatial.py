@@ -19,6 +19,7 @@ from ifc_db.spatial import (
     _read,
     box_of,
     geometry_issues,
+    import_spatial,
     read_records,
     spatial_file,
     world_points,
@@ -178,6 +179,27 @@ async def test_the_worker_runs_in_a_process_of_its_own_and_refuses_a_file_cut_sh
     cut.write_bytes(data[: data.index(b"#70=")])
     with pytest.raises(ConversionFailed, match="the geometry failed"):
         await spatial_file(cut, tmp_path / "cut.jsonl")
+
+
+class _Recording:
+    """A graph that takes Cypher and finds nothing, and keeps what it was asked."""
+
+    def __init__(self) -> None:
+        self.queries: list[str] = []
+
+    async def run(self, query: str, /, **_params: Any) -> list[dict[str, Any]]:
+        self.queries.append(query)
+        return []
+
+
+async def test_a_dialect_on_a_graph_that_cannot_make_the_index_anew_changes_nothing(tmp_path: Path) -> None:
+    _, out = geometry_of(tmp_path)
+    graph = _Recording()
+    with pytest.raises(SpatialError, match="needs a Neo4jGraph"):
+        await import_spatial(graph, "m", out, dialect="memgraph")
+    assert graph.queries == [], "refused before anything is asked"
+    with pytest.raises(SpatialError, match="no such model"):
+        await import_spatial(graph, "m", out)
 
 
 def test_the_centres_have_a_point_index_on_both_databases() -> None:
