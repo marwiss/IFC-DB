@@ -23,12 +23,18 @@ this code differs from the article.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import mmap
+import os
 import re
-from collections.abc import Iterator
+import struct
+import sys
+import tempfile
+from collections.abc import Callable, Generator, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 from ifc_db.lossless import as_points, encode_block, encode_header, encode_instance
 from ifc_db.schema import Schema, point_size
@@ -168,7 +174,7 @@ def storey_heights(file: StepFile, schema: Schema) -> dict[int, dict[str, Any]]:
         above = placed(parent, seen | {step})
         return _times(above, local) if above is not None else None
 
-    projects = [step for step in file.ids() if file.keyword_of(step) == b"IFCPROJECT"]
+    projects = file.ids_of(b"IFCPROJECT")
     units = named(named(projects[0]).get("UnitsInContext")).get("Units") if len(projects) == 1 else None
     lengths = (
         [unit for unit in units if named(unit).get("UnitType") == b".LENGTHUNIT."] if isinstance(units, list) else []
@@ -177,9 +183,7 @@ def storey_heights(file: StepFile, schema: Schema) -> dict[int, dict[str, Any]]:
     heights: dict[int, dict[str, Any]] = {}
     if scale is None:
         return heights
-    for step in file.ids():
-        if file.keyword_of(step) != b"IFCBUILDINGSTOREY":
-            continue
+    for step in file.ids_of(b"IFCBUILDINGSTOREY"):
         storey = named(step)
         elevation = _real(storey.get("Elevation"))
         if elevation is not None:
@@ -238,7 +242,8 @@ def convert(
     schema = ifcopenshell.schema_by_name(model.schema)
     summary = Summary(schema=model.schema)
     try:
-        heights = storey_heights(StepFile(path.read_bytes()), Schema(model.schema))
+        with _mapped(path) as data:
+            heights = storey_heights(StepFile(data), Schema(model.schema))
     except StepError:
         heights = {}
     label_cache: dict[str, list[str]] = {}
@@ -368,80 +373,165 @@ def convert_lossless(
     and ``include_geometry`` makes every instance a node. An owner history is linked from its project alone in each,
     since every ``IfcRoot`` usually shares it, and an edge from each of them would make that one node the centre of the
     graph.
+
+    What it holds while it runs is small beside the file: the file is mapped, not read, and its instances are known by
+    tables of numbers. The relationships wait in temporary files until the header is written.
     """
+    return _lossless(
+        path, None, include_geometry=include_geometry, geometry_in_blocks=geometry_in_blocks, max_entities=max_entities
+    )
+
+
+class _Targets:
+    """The instances that references from a node become relationships to: those of a class ``kept`` marks, and the one
+    at ``also``."""
+
+    def __init__(self, file: StepFile, codes: Sequence[int], kept: Sequence[bool], also: int = -1) -> None:
+        self.file, self.codes, self.kept, self.also = file, codes, kept, also
+
+    def __contains__(self, step: object) -> bool:
+        place = self.file.place(step)
+        return place >= 0 and (self.kept[self.codes[place]] or place == self.also)
+
+
+def _lossless(
+    path: Path,
+    scratch: Path | None,
+    *,
+    include_geometry: bool = False,
+    geometry_in_blocks: bool = False,
+    max_entities: int = 5_000_000,
+) -> Iterator[dict[str, Any]]:
+    """:func:`convert_lossless`, with its temporary files in ``scratch``, or where ``tempfile`` puts them."""
     if include_geometry and geometry_in_blocks:
         raise ValueError("geometry is either nodes or in blocks, not both")
     form = "nodes" if include_geometry else "blocks" if geometry_in_blocks else "skeleton"
-    try:
-        file = StepFile(path.read_bytes())
-        if len(file) > max_entities:
-            raise ConversionError(f"the model has more than {max_entities} entities")
-        schema = Schema(file.schema)
-        heights = storey_heights(file, schema)
-        keywords = {step: file.keyword_of(step) for step in file.ids()}
-        project = next((step for step, keyword in keywords.items() if keyword == b"IFCPROJECT"), None)
-        project_history = _second_parameter(file, project)
-    except StepError as exc:
-        raise ConversionError(str(exc)) from exc
+    with _mapped(path) as data:
+        try:
+            file = StepFile(data)
+            if len(file) > max_entities:
+                raise ConversionError(f"the model has more than {max_entities} entities")
+            schema = Schema(file.schema)
+            heights = storey_heights(file, schema)
+            names, codes = file.keywords()
+            project = next(iter(file.ids_of(b"IFCPROJECT")), None)
+            project_history = _second_parameter(file, project)
+        except StepError as exc:
+            raise ConversionError(str(exc)) from exc
+        _let_go(data)
 
-    classes = set(keywords.values())
-    roots = set(GEOMETRY_ROOTS if form == "blocks" else BULK_GEOMETRY)
-    geometry_classes = {keyword for keyword in classes if set(schema.chain(keyword)) & roots}
-    history_classes = {keyword for keyword in classes if "IfcOwnerHistory" in schema.chain(keyword)}
-    histories = {step for step, keyword in keywords.items() if keyword in history_classes}
-    in_blocks: set[int] = set()
-    if form != "nodes":
-        in_blocks = {step for step, keyword in keywords.items() if keyword in geometry_classes}
-        in_blocks |= histories - {project_history}
-    nodes = keywords.keys() - in_blocks
-    targets = nodes - histories
-    project_targets = targets | ({project_history} & nodes)
+        roots = set(GEOMETRY_ROOTS if form == "blocks" else BULK_GEOMETRY)
+        geometry = tuple(form != "nodes" and bool(set(schema.chain(name)) & roots) for name in names)
+        history = tuple("IfcOwnerHistory" in schema.chain(name) for name in names)
+        history_place = file.place(project_history)
 
-    summary = Summary(schema=file.schema, skipped=len(in_blocks))
-    references: list[tuple[int, str, Any, int]] = []
-    try:
-        for step, keyword, parameters in file:
-            if step in in_blocks:
-                continue
-            known = project_targets if step == project else targets
-            properties, found = encode_instance(keyword, parameters, schema, known)
-            chain = schema.chain(keyword)
-            class_name = chain[0] if chain else keyword.decode("ascii")
-            references.extend((step, attribute, position, target) for attribute, position, target in found)
-            summary.entities += 1
-            summary.classes[class_name] = summary.classes.get(class_name, 0) + 1
-            if step == project:
-                summary.ifc_project_guid = properties.get("GlobalId")
+        def in_block(place: int) -> bool:
+            code = codes[place]
+            return form != "nodes" and (geometry[code] or (history[code] and place != history_place))
+
+        kept = tuple(not geometry[code] and not history[code] for code in range(len(names)))
+        targets = _Targets(file, codes, kept)
+        node_history = history_place >= 0 and not geometry[codes[history_place]]
+        project_targets = _Targets(file, codes, kept, history_place if node_history else -1)
+        summary = Summary(schema=file.schema)
+        attributes: dict[str, int] = {}
+        inverses: dict[str, int] = {}
+        back: dict[tuple[int, str, int], list[str]] = {}
+        with tempfile.TemporaryFile(dir=scratch) as forward, tempfile.TemporaryFile(dir=scratch) as backward:
+            try:
+                for place, code in enumerate(codes):
+                    if not place % _LET_GO_EVERY:
+                        _let_go(data)
+                    if in_block(place):
+                        summary.skipped += 1
+                        continue
+                    step, keyword, parameters = file.at(place)
+                    known = project_targets if step == project else targets
+                    properties, found = encode_instance(keyword, parameters, schema, known)
+                    chain = schema.chain(keyword)
+                    class_name = chain[0] if chain else keyword.decode("ascii")
+                    from_here: dict[tuple[int, str], None] = {}  # what refers back, once each, in order
+                    for attribute, position, target in found:
+                        row, column = (position, -1) if isinstance(position, int) else position
+                        forward.write(_REFERENCE.pack(step, target, _number(attributes, attribute), row, column))
+                        target_code = codes[file.place(target)]
+                        pair = (code, attribute, target_code)
+                        if pair not in back:
+                            back[pair] = schema.refers_back(names[code], attribute, names[target_code])
+                        for inverse in back[pair]:
+                            from_here[(target, inverse)] = None
+                    for target, inverse in from_here:
+                        backward.write(_INVERSE.pack(target, _number(inverses, inverse), step))
+                    summary.relationships += len(found) + len(from_here)
+                    summary.entities += 1
+                    summary.classes[class_name] = summary.classes.get(class_name, 0) + 1
+                    if step == project:
+                        summary.ifc_project_guid = properties.get("GlobalId")
+                    yield {
+                        "t": "n",
+                        "step": step,
+                        "labels": [name for name in chain if _IDENTIFIER.match(name)],
+                        "props": {"ifc_class": class_name, **properties, **heights.get(step, {})},
+                    }
+                yield from _blocks(file, in_block)
+            except StepError as exc:
+                raise ConversionError(str(exc)) from exc
             yield {
-                "t": "n",
-                "step": step,
-                "labels": [name for name in chain if _IDENTIFIER.match(name)],
-                "props": {"ifc_class": class_name, **properties, **heights.get(step, {})},
+                "t": "h",
+                "schema": summary.schema,
+                "entities": summary.entities,
+                "relationships": summary.relationships,
+                "skipped": summary.skipped,
+                "ifc_project_guid": summary.ifc_project_guid,
+                "classes": summary.classes,
+                "lossless": True,
+                "geometry": form,
+                "ifc_header": encode_header(file.header_values),
             }
-        yield from _blocks(file, sorted(in_blocks))
-    except StepError as exc:
-        raise ConversionError(str(exc)) from exc
-    inverses: dict[tuple[int, str, int], None] = {}
-    for step, attribute, _position, target in references:
-        for inverse in schema.refers_back(keywords[step], attribute, keywords[target]):
-            inverses[(target, inverse, step)] = None
-    summary.relationships = len(references) + len(inverses)
-    yield {
-        "t": "h",
-        "schema": summary.schema,
-        "entities": summary.entities,
-        "relationships": summary.relationships,
-        "skipped": summary.skipped,
-        "ifc_project_guid": summary.ifc_project_guid,
-        "classes": summary.classes,
-        "lossless": True,
-        "geometry": form,
-        "ifc_header": encode_header(file.header_values),
-    }
-    for step, attribute, position, target in references:
-        yield {"t": "e", "a": step, "b": target, "type": attribute, "position": position}
-    for target, inverse, step in inverses:
-        yield {"t": "e", "a": target, "b": step, "type": inverse}
+            names_of = list(attributes)
+            for step, target, attribute, row, column in _read_back(forward, _REFERENCE):
+                position = row if column < 0 else [row, column]
+                yield {"t": "e", "a": step, "b": target, "type": names_of[attribute], "position": position}
+            names_of = list(inverses)
+            for target, inverse, step in _read_back(backward, _INVERSE):
+                yield {"t": "e", "a": target, "b": step, "type": names_of[inverse]}
+
+
+# A relationship from a node as the conversion keeps it until the header is written: its source, its target, its
+# attribute, and its position, as a row and a column, the column -1 for a place in a flat list. Then one that refers back:
+# its source, its inverse attribute and its target.
+_REFERENCE = struct.Struct("<qqIqq")
+_INVERSE = struct.Struct("<qIq")
+_LET_GO_EVERY = 1 << 16  # instances
+
+
+def _number(numbers: dict[str, int], name: str) -> int:
+    return numbers.setdefault(name, len(numbers))
+
+
+def _read_back(handle: IO[bytes], layout: struct.Struct) -> Iterator[tuple[Any, ...]]:
+    handle.seek(0)
+    while chunk := handle.read(layout.size * 4096):
+        yield from layout.iter_unpack(chunk)
+
+
+@contextlib.contextmanager
+def _mapped(path: Path) -> Generator[bytes | mmap.mmap]:
+    """The bytes of a file, mapped into memory rather than read, so that they need not all be in it at once."""
+    with path.open("rb") as handle:
+        data = mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) if os.fstat(handle.fileno()).st_size else b""
+    try:
+        yield data
+    finally:
+        if isinstance(data, mmap.mmap):
+            data.close()
+
+
+def _let_go(data: bytes | mmap.mmap) -> None:
+    """Take the pages of a mapped file that have been read out of this process's memory. They stay in the page cache
+    while there is room, and are read from it again when they are needed."""
+    if isinstance(data, mmap.mmap) and sys.platform != "win32":
+        data.madvise(mmap.MADV_DONTNEED)
 
 
 def _second_parameter(file: StepFile, project: int | None) -> int | None:
@@ -453,7 +543,7 @@ def _second_parameter(file: StepFile, project: int | None) -> int | None:
     return value if isinstance(value, int) else None
 
 
-def _blocks(file: StepFile, steps: list[int]) -> Iterator[dict[str, Any]]:
+def _blocks(file: StepFile, in_block: Callable[[int], bool]) -> Iterator[dict[str, Any]]:
     """The instances that are no nodes, as blocks of text in order of id."""
     lines: list[bytes] = []
     size = 0
@@ -462,8 +552,12 @@ def _blocks(file: StepFile, steps: list[int]) -> Iterator[dict[str, Any]]:
     def block() -> dict[str, Any]:
         return {"t": "g", "first": first, "instances": len(lines), "text": encode_block(b"".join(lines))}
 
-    for step in steps:
-        keyword, parameters = file[step]
+    for count, place in enumerate(file.places_by_id()):
+        if not count % _LET_GO_EVERY:
+            _let_go(file.data)
+        if not in_block(place):
+            continue
+        step, keyword, parameters = file.at(place)
         line = b"#%d=%s;\n" % (step, statement_text(keyword, parameters))
         if not lines:
             first = step
@@ -477,9 +571,10 @@ def _blocks(file: StepFile, steps: list[int]) -> Iterator[dict[str, Any]]:
 
 
 def write_jsonl(path: Path, out: Path, *, lossless: bool = False, **options: Any) -> dict[str, Any]:
-    """Run a conversion and write the records to ``out``; returns the header record."""
+    """Run a conversion and write the records to ``out``; returns the header record. The lossless form keeps its
+    temporary files beside ``out``."""
     header: dict[str, Any] = {}
-    records = convert_lossless(path, **options) if lossless else convert(path, **options)
+    records = _lossless(path, out.parent, **options) if lossless else convert(path, **options)
     with out.open("w", encoding="utf-8") as handle:
         for record in records:
             if record["t"] == "h":
