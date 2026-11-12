@@ -28,7 +28,7 @@ pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
 pytest.importorskip("neo4j", reason="the neo4j extra is not installed")
 
 from tests.test_lossless import COMMENTS_AND_LAYOUT, EVERY_KIND_OF_VALUE, RAW_BYTES, exchange  # noqa: E402
-from tests.test_snapshots import SNAPSHOTS, _graph, _record  # noqa: E402
+from tests.test_snapshots import SNAPSHOTS, _graph, _paths, _record  # noqa: E402
 
 FIXTURES = sorted(path.stem for path in FIXTURES_DIR.glob("*.ifc"))
 MODEL = "m"  # as the snapshots have it
@@ -230,3 +230,15 @@ async def test_constraints_are_made_where_the_schemas_in_the_database_agree(memg
     wall = await memgraph.run("MATCH (n:IfcWall {model_id: 'ifc2x3'}) RETURN n.id AS id LIMIT 1")
     named = await _refused(memgraph, "MATCH (n:Entity {id: $id}) SET n.Name = 1", id=wall[0]["id"])
     assert "IS TYPED STRING" in (named or "")
+
+
+# Paths and inverses
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+async def test_the_rich_form_gives_the_paths_of_today(memgraph: Any, fixture: str) -> None:
+    backend = MemgraphBackend(memgraph, rich=True)
+    await import_file(backend, FIXTURES_DIR / f"{fixture}.ifc", MODEL, include_geometry=True)
+    expected = _snapshot(fixture, "nodes")
+    seen = await _paths(backend, [int(step) for step in expected["paths"]])
+    assert seen == {"paths": expected["paths"], "unreachable": expected["unreachable"]}, "inverse sets ordered as today"

@@ -10,9 +10,11 @@ them, rows of points as rows of coordinates, and a reference as ``[type, positio
 from __future__ import annotations
 
 import abc
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, ClassVar
 
+from ifc_db.lossless import STEP_SUFFIX
 from ifc_db.queries import NamedQuery, UnknownQuery
 from ifc_db.records import Block, NewEntity, Reference
 
@@ -147,3 +149,65 @@ class Backend(abc.ABC):
         Raises :class:`~ifc_db.queries.UnknownQuery` when the backend has no text for the query, before anything is
         asked, and ``TimeoutError`` when the time is up."""
         raise UnknownQuery(f"{self.name} has no query named {query.name[:60]!r}")
+
+    # Paths and inverses: what the searches of ifc_db.paths and ifc_db.editing read and change. A node is named by its
+    # STEP id, only the model's own nodes count, and every answer is in no given order.
+
+    @abc.abstractmethod
+    async def heads(self, model_id: str, steps: Sequence[int] | None = None) -> list[Head]:
+        """The heads of these nodes, of those that are there; of every node of the model when ``steps`` is None."""
+
+    @abc.abstractmethod
+    async def heads_by_global_id(self, model_id: str, global_id: str) -> list[Head]:
+        """The heads of the nodes of the model with this GlobalId."""
+
+    @abc.abstractmethod
+    async def references_from(
+        self, model_id: str, steps: Sequence[int], types: Collection[str] | None = None
+    ) -> list[tuple[Reference, Head]]:
+        """The relationships from these nodes, of these types if given, inverse ones too, each with the head of the
+        node it goes to."""
+
+    @abc.abstractmethod
+    async def references_to(self, model_id: str, steps: Sequence[int]) -> list[tuple[Reference, Head]]:
+        """The relationships to these nodes, inverse ones too, each with the head of the node it comes from."""
+
+    @abc.abstractmethod
+    async def edges(self, model_id: str) -> list[tuple[int, int]]:
+        """Every relationship between the model's nodes, as ``(from, to)``."""
+
+    @abc.abstractmethod
+    async def into_blocks(self, model_id: str, label: str | None = None) -> list[tuple[Head, dict[str, Any]]]:
+        """The nodes, with ``label`` if given, that keep the STEP id of an instance that is no node, each with those
+        properties: ``<attribute>__step``, a STEP id or a list of them."""
+
+    @abc.abstractmethod
+    async def delete_nodes(self, model_id: str, steps: Sequence[int]) -> None:
+        """Remove these nodes and their relationships."""
+
+    @abc.abstractmethod
+    async def delete_inverses_to(self, model_id: str, steps: Sequence[int]) -> int:
+        """Remove the inverse relationships to these nodes, those without a position. Returns how many."""
+
+
+# Paths and inverses
+
+
+@dataclass(frozen=True)
+class Head:
+    """What a search needs to know of a node: its STEP id, its class, its labels, and its GlobalId if it has one."""
+
+    step: int
+    ifc_class: str | None
+    labels: frozenset[str]
+    global_id: str | None
+
+
+def head(row: Mapping[str, Any]) -> Head:
+    """The head in a row with the columns ``step``, ``ifc_class``, ``labels`` and ``global_id``."""
+    return Head(row["step"], row["ifc_class"], frozenset(row["labels"]), row["global_id"])
+
+
+def kept_steps(properties: Mapping[str, Any]) -> dict[str, Any]:
+    """The properties that keep the STEP id of an instance that is no node."""
+    return {key: value for key, value in properties.items() if key.endswith(STEP_SUFFIX)}

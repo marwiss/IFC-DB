@@ -29,12 +29,12 @@ import re
 import ssl
 import time
 import urllib.parse
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
-from ifc_db.backends.base import Backend
+from ifc_db.backends.base import Backend, Head, head, kept_steps
 from ifc_db.backends.grafeo_queries import GQL, NUMBERS
 from ifc_db.graph import INDEXED, UNIQUE
 from ifc_db.queries import NamedQuery
@@ -558,3 +558,79 @@ class GrafeoBackend(Backend):
             return await super().read(query, params, timeout_seconds=timeout_seconds)
         numbers = {name: value for name, value in NUMBERS.items() if f"${name}" in text}
         return await self._http.query(text, {**params, **numbers}, seconds=timeout_seconds)
+
+    # Paths and inverses
+
+    async def heads(self, model_id: str, steps: Sequence[int] | None = None) -> list[Head]:
+        if steps is None:
+            rows = await self.run(f"MATCH (n:Entity {{model_id: $model_id}}) RETURN {_HEAD}", model_id=model_id)
+        else:
+            rows = await self.run(
+                f"FOR node_id IN $ids MATCH (n:Entity {{id: node_id}}) RETURN {_HEAD}",
+                ids=[f"{model_id}:{step}" for step in steps],
+            )
+        return [head(row) for row in rows]
+
+    async def heads_by_global_id(self, model_id: str, global_id: str) -> list[Head]:
+        rows = await self.run(
+            f"MATCH (n:Entity {{model_id: $model_id, GlobalId: $global_id}}) RETURN {_HEAD}",
+            model_id=model_id,
+            global_id=global_id,
+        )
+        return [head(row) for row in rows]
+
+    async def references_from(
+        self, model_id: str, steps: Sequence[int], types: Collection[str] | None = None
+    ) -> list[tuple[Reference, Head]]:
+        rows = await self.run(
+            "FOR node_id IN $ids MATCH (a:Entity {id: node_id})-[r]->(n:Entity) WHERE n.model_id = $model_id "
+            + ("AND type(r) IN $types " if types is not None else "")
+            + f"RETURN a.step_id AS a, type(r) AS kind, r.position AS position, {_HEAD}",
+            ids=[f"{model_id}:{step}" for step in steps],
+            model_id=model_id,
+            types=sorted(types or ()),
+        )
+        return [(Reference(row["a"], row["kind"], row["step"], row["position"]), head(row)) for row in rows]
+
+    async def references_to(self, model_id: str, steps: Sequence[int]) -> list[tuple[Reference, Head]]:
+        rows = await self.run(
+            "FOR node_id IN $ids MATCH (n:Entity)-[r]->(b:Entity {id: node_id}) WHERE n.model_id = $model_id "
+            f"RETURN b.step_id AS b, type(r) AS kind, r.position AS position, {_HEAD}",
+            ids=[f"{model_id}:{step}" for step in steps],
+            model_id=model_id,
+        )
+        return [(Reference(row["step"], row["kind"], row["b"], row["position"]), head(row)) for row in rows]
+
+    async def edges(self, model_id: str) -> list[tuple[int, int]]:
+        rows = await self.run(
+            "MATCH (a:Entity {model_id: $model_id})-[]->(b:Entity) WHERE b.model_id = $model_id "
+            "RETURN a.step_id AS a, b.step_id AS b",
+            model_id=model_id,
+        )
+        return [(row["a"], row["b"]) for row in rows]
+
+    async def into_blocks(self, model_id: str, label: str | None = None) -> list[tuple[Head, dict[str, Any]]]:
+        labels = "&".join(_name(name) for name in ("Entity", *([label] if label is not None else [])))
+        rows = await self.run(
+            f"MATCH (n:{labels} {{model_id: $model_id}}) WHERE any(k IN keys(n) WHERE k ENDS WITH '__step') "
+            f"RETURN {_HEAD}, properties(n) AS props",
+            model_id=model_id,
+        )
+        return [(head(row), kept_steps(row["props"])) for row in rows]
+
+    async def delete_nodes(self, model_id: str, steps: Sequence[int]) -> None:
+        await self.run(
+            "FOR node_id IN $ids MATCH (n:Entity {id: node_id}) DETACH DELETE n",
+            ids=[f"{model_id}:{step}" for step in steps],
+        )
+
+    async def delete_inverses_to(self, model_id: str, steps: Sequence[int]) -> int:
+        ids = [f"{model_id}:{step}" for step in steps]
+        match = "FOR node_id IN $ids MATCH (:Entity)-[r]->(a:Entity {id: node_id}) WHERE r.position IS NULL "
+        found = await self.run(match + "RETURN count(r) AS n", ids=ids)
+        await self.run(match + "DELETE r", ids=ids)
+        return int(found[0]["n"]) if found else 0
+
+
+# Paths and inverses: the columns of a Head of the node n.
+_HEAD = "n.step_id AS step, n.ifc_class AS ifc_class, labels(n) AS labels, n.GlobalId AS global_id"
