@@ -9,11 +9,15 @@ from typing import Any
 
 import pytest
 
+from ifc_db.backends.cypher import CypherBackend
 from ifc_db.queries import (
+    _PROPERTY_VALUES,
     KINDS,
     MAX_GLOBAL_IDS,
     QUERIES,
     InvalidParameters,
+    NamedQuery,
+    Parameter,
     UnknownQuery,
     catalogue,
     json_value,
@@ -179,3 +183,27 @@ async def test_a_property_for_a_list_of_global_ids_is_checked_first() -> None:
     with pytest.raises(InvalidParameters, match="at most"):
         await property_values(graph, "m", pset="Reuse", property="GTIN", global_ids=many)
     assert len(graph.asked) == 1
+
+
+# Through a backend
+
+ADDED = NamedQuery(  # as a program adds one of its own, with Cypher only
+    "fire-ratings",
+    "The fire rating of every wall that has one.",
+    ("global_id", "rating"),
+    "MATCH (e:IfcWall {model_id: m.id}) WHERE e.Rating = $rating RETURN e.GlobalId AS global_id, e.Rating AS rating\n",
+    (Parameter("rating", "The rating, such as EI 60", True),),
+)
+
+
+async def test_a_backend_is_asked_as_a_graph_is(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(QUERIES, ADDED.name, ADDED)
+    graph = Asked([{"global_id": WALL, "rating": "EI 60"}])
+    backend = CypherBackend(graph)
+    assert all(backend.has_query(query) for query in QUERIES.values())
+    answer = await run_query(backend, "m", "fire-ratings", {"rating": "EI 60"})
+    assert answer["rows"] == [[WALL, "EI 60"]]
+    assert graph.asked == [(ADDED.cypher, {"rating": "EI 60", "model_id": "m", "row_limit": 10_001})]
+    found = await property_values(backend, "m", pset="Reuse", property="GTIN", global_ids=[WALL])
+    assert found == [{"global_id": WALL, "value": None, "type": None}]
+    assert graph.asked[1][0] == _PROPERTY_VALUES.cypher and "LIMIT" not in graph.asked[1][0]

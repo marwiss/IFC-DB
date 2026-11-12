@@ -13,6 +13,7 @@ import abc
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar
 
+from ifc_db.queries import NamedQuery, UnknownQuery
 from ifc_db.records import Block, NewEntity, Reference
 
 
@@ -89,3 +90,18 @@ class Backend(abc.ABC):
     @abc.abstractmethod
     async def delete_record(self, model_id: str, *, keep: bool) -> None:
         """Remove the record of a STEP model, or, with ``keep``, only its ``imported_at``."""
+
+    # Named queries
+
+    def has_query(self, query: NamedQuery) -> bool:
+        """Whether the backend has a text for the query in its database's language. A backend has none of its own."""
+        return False
+
+    async def read(
+        self, query: NamedQuery, params: Mapping[str, Any], *, timeout_seconds: float
+    ) -> list[dict[str, Any]]:
+        """The rows of a named query as dicts by its columns, within ``timeout_seconds``. ``params`` are the query's
+        own, checked, with ``model_id``, and with ``row_limit``, the most rows to give, for one of the catalogue.
+        Raises :class:`~ifc_db.queries.UnknownQuery` when the backend has no text for the query, before anything is
+        asked, and ``TimeoutError`` when the time is up."""
+        raise UnknownQuery(f"{self.name} has no query named {query.name[:60]!r}")
