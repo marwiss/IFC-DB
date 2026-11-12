@@ -35,7 +35,9 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 from ifc_db.backends.base import Backend
+from ifc_db.backends.grafeo_queries import GQL, NUMBERS
 from ifc_db.graph import INDEXED, UNIQUE
+from ifc_db.queries import NamedQuery
 from ifc_db.records import BATCH, Block, NewEntity, Reference
 from ifc_db.schema import safe_identifier
 
@@ -188,13 +190,19 @@ class _Http:
         self._lock = asyncio.Lock()
 
     async def query(
-        self, statement: str, params: Mapping[str, Any], rows: Sequence[Any] | None = None
+        self,
+        statement: str,
+        params: Mapping[str, Any],
+        rows: Sequence[Any] | None = None,
+        *,
+        seconds: float | None = None,
     ) -> list[dict[str, Any]]:
         """The rows of a statement. ``rows``, the parameter ``$rows``, may be sent in parts, each a statement of its
-        own, so that no request is larger than ``max_body``; a single row that is larger goes alone."""
+        own, so that no request is larger than ``max_body``; a single row that is larger goes alone. ``seconds`` is
+        the server's limit on a statement without ``rows``, in place of the connection's."""
         values = {key: tagged(value) for key, value in params.items()}
         if rows is None:
-            return await self._send(self._body(statement, values))
+            return await self._send(self._body(statement, values, seconds))
         head, _, tail = self._body(statement, {**values, "rows": {"List": []}}).rpartition(b"[]")
         found: list[dict[str, Any]] = []
         part: list[bytes] = []
@@ -210,8 +218,8 @@ class _Http:
             found += await self._send(head + b"[" + b",".join(part) + b"]" + tail)
         return found
 
-    def _body(self, statement: str, values: Mapping[str, Any]) -> bytes:
-        timeout_ms = int(self._timeout * 1000)
+    def _body(self, statement: str, values: Mapping[str, Any], seconds: float | None = None) -> bytes:
+        timeout_ms = max(1, int((self._timeout if seconds is None else seconds) * 1000))  # 0 would be none at all
         return _json({"query": statement, "language": "gql", "timeout_ms": timeout_ms, "params": values})
 
     async def _send(self, body: bytes) -> list[dict[str, Any]]:
@@ -534,3 +542,19 @@ class GrafeoBackend(Backend):
         return await self.run(
             _OVERLAPPING, model=model_id, other=other_model_id, exclude=list(exclude), c=float(clearance)
         )
+
+    # Named queries
+
+    def has_query(self, query: NamedQuery) -> bool:
+        """The queries of the catalogue and ``property_values``, each a text of its own in GQL; not one a program adds."""
+        return query.name in GQL
+
+    async def read(
+        self, query: NamedQuery, params: Mapping[str, Any], *, timeout_seconds: float
+    ) -> list[dict[str, Any]]:
+        """The query's GQL text, with its numbers as parameters, and the time as Grafeo's own limit on it."""
+        text = GQL.get(query.name)
+        if text is None:
+            return await super().read(query, params, timeout_seconds=timeout_seconds)
+        numbers = {name: value for name, value in NUMBERS.items() if f"${name}" in text}
+        return await self._http.query(text, {**params, **numbers}, seconds=timeout_seconds)

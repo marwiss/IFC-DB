@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar
 
 from ifc_db.backends.base import Backend
 from ifc_db.graph import Graph
+from ifc_db.queries import NamedQuery
 from ifc_db.records import BATCH, Block, NewEntity, Reference
 from ifc_db.schema import safe_identifier as _safe
 
@@ -271,3 +273,20 @@ class CypherBackend(Backend):
             if count := int(rows[0]["n"]) if rows else 0:
                 return count
         return 0
+
+    # Named queries
+
+    def has_query(self, query: NamedQuery) -> bool:
+        """Every query has one, for the catalogue's texts are Cypher."""
+        return True
+
+    async def read(
+        self, query: NamedQuery, params: Mapping[str, Any], *, timeout_seconds: float
+    ) -> list[dict[str, Any]]:
+        """The query's :attr:`~ifc_db.queries.NamedQuery.cypher`: the model by its id, the query and a limit on the
+        rows. A graph that can do better than the caller's own clock, such as telling the server to stop the
+        statement, offers ``read_rows(statement, params, timeout_seconds=...)``; it is used when it is there."""
+        read_rows = getattr(self.graph, "read_rows", None)
+        if read_rows is not None:
+            return await read_rows(query.cypher, dict(params), timeout_seconds=timeout_seconds)
+        return await asyncio.wait_for(self.graph.run(query.cypher, **params), timeout_seconds)

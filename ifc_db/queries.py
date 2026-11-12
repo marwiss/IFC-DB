@@ -10,19 +10,25 @@ forms a material comes in. :data:`QUERIES` is the catalogue, :func:`catalogue` t
 
 Every statement names its model by id, takes values only as parameters and only reads. The queries use the forward
 relationships, which every form of the graph has.
+
+The catalogue is Cypher, so that a program can add a query of its own to :data:`QUERIES`. A backend asks a query in its
+database's language: Neo4j and Memgraph the catalogue's Cypher, and another backend a text of its own for each query
+it has (:meth:`~ifc_db.backends.base.Backend.has_query`); a query it has no text for is an :class:`UnknownQuery` there.
 """
 
 from __future__ import annotations
 
-import asyncio
 import base64
 import math
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ifc_db.graph import WHOLE, Graph
+
+if TYPE_CHECKING:
+    from ifc_db.backends.base import Backend
 
 MAX_ROWS = 10_000  # at most this many rows in an answer, unless the caller asks for fewer
 TIMEOUT_SECONDS = 10.0  # at most this long for a query to run, unless the caller says otherwise
@@ -281,16 +287,27 @@ QUERIES: dict[str, NamedQuery] = {
     )
 }
 
-_PROPERTY_VALUES = (
-    _MODEL
-    + """
+
+class _Lookup(NamedQuery):
+    """A query that answers for a list it is given, and so has no limit on its rows."""
+
+    @property
+    def cypher(self) -> str:
+        return _MODEL + self.body
+
+
+_PROPERTY_VALUES = _Lookup(
+    "property_values",
+    "The value of one property of a property set for the instances with these GlobalIds.",
+    ("global_id", "value", "type"),
+    """
 UNWIND $global_ids AS wanted
 MATCH (e:Entity {model_id: m.id, GlobalId: wanted})
 OPTIONAL MATCH (e)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByProperties)-[:RELATING_PROPERTY_DEFINITION]
       ->(:IfcPropertySet {Name: $pset})-[:HAS_PROPERTIES]->(v:IfcPropertySingleValue {Name: $property})
 RETURN e.GlobalId AS global_id, v.NominalValue AS value, v.NominalValue__type AS type
 ORDER BY global_id
-"""
+""",
 )
 
 
@@ -335,18 +352,17 @@ def json_value(value: Any) -> Any:
     return str(value)
 
 
-async def _rows(graph: Graph, statement: str, params: dict[str, Any], timeout_seconds: float) -> list[dict[str, Any]]:
-    """The rows of a reading statement, within the time. A graph that can do better than the caller's own clock, such
-    as telling the server to stop the statement, offers ``read_rows(statement, params, timeout_seconds=...)``; it is
-    used when it is there."""
-    read_rows = getattr(graph, "read_rows", None)
-    if read_rows is not None:
-        return await read_rows(statement, params, timeout_seconds=timeout_seconds)
-    return await asyncio.wait_for(graph.run(statement, **params), timeout_seconds)
+async def _read(
+    graph: Graph | Backend, query: NamedQuery, params: dict[str, Any], timeout_seconds: float
+) -> list[dict[str, Any]]:
+    """The rows of a query, asked of the backend for ``graph``."""
+    from ifc_db.backends import as_backend  # here, for the backends take NamedQuery and UnknownQuery from this module
+
+    return await as_backend(graph).read(query, params, timeout_seconds=timeout_seconds)
 
 
 async def run_query(
-    graph: Graph,
+    graph: Graph | Backend,
     model_id: str,
     name: str,
     parameters: Mapping[str, str | None] | None = None,
@@ -354,11 +370,13 @@ async def run_query(
     max_rows: int = MAX_ROWS,
     timeout_seconds: float = TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
-    """Ask a model one of the named queries. Returns ``{"name", "columns", "rows", "truncated"}``: the rows are lists in
-    the order of the columns, of JSON values, and ``truncated`` says that there were more than ``max_rows`` of them.
+    """Ask a model one of the named queries, in a graph or a backend. Returns ``{"name", "columns", "rows",
+    "truncated"}``: the rows are lists in the order of the columns, of JSON values, and ``truncated`` says that there
+    were more than ``max_rows`` of them.
 
-    A model that is not there, or not done, has no rows. Raises :class:`UnknownQuery` for a name that is no query,
-    :class:`InvalidParameters` for parameters that do not fit, and ``TimeoutError`` when the time is up."""
+    A model that is not there, or not done, has no rows. Raises :class:`UnknownQuery` for a name that is no query, or
+    no query in the backend, :class:`InvalidParameters` for parameters that do not fit, and ``TimeoutError`` when the
+    time is up."""
     query = QUERIES.get(name)
     if query is None:
         raise UnknownQuery(f"there is no query named {str(name)[:60]!r}")
@@ -366,13 +384,13 @@ async def run_query(
         raise InvalidParameters("max_rows must be at least 1")
     values = query.bind(parameters or {})
     params = {**values, "model_id": model_id, "row_limit": max_rows + 1}
-    found = await _rows(graph, query.cypher, params, timeout_seconds)
+    found = await _read(graph, query, params, timeout_seconds)
     rows = [[json_value(row.get(column)) for column in query.columns] for row in found[:max_rows]]
     return {"name": query.name, "columns": list(query.columns), "rows": rows, "truncated": len(found) > max_rows}
 
 
 async def property_values(
-    graph: Graph,
+    graph: Graph | Backend,
     model_id: str,
     *,
     pset: str,
@@ -380,9 +398,10 @@ async def property_values(
     global_ids: Iterable[str],
     timeout_seconds: float = TIMEOUT_SECONDS,
 ) -> list[dict[str, Any]]:
-    """The value of one property of a property set for the instances with these GlobalIds: a row ``{"global_id",
-    "value", "type"}`` for each that the model has, with ``value`` and ``type`` None where it lacks the property, in
-    order of GlobalId. At most :data:`MAX_GLOBAL_IDS` in one call. Raises :class:`InvalidParameters`."""
+    """The value of one property of a property set for the instances with these GlobalIds, in a graph or a backend: a
+    row ``{"global_id", "value", "type"}`` for each that the model has, with ``value`` and ``type`` None where it lacks
+    the property, in order of GlobalId. At most :data:`MAX_GLOBAL_IDS` in one call. Raises
+    :class:`InvalidParameters`."""
     text = Parameter("pset", ""), Parameter("property", "")
     wanted = sorted({Parameter("global_ids", "", kind="global_id").value_of(global_id) for global_id in global_ids})
     if len(wanted) > MAX_GLOBAL_IDS:
@@ -395,5 +414,5 @@ async def property_values(
     }
     if not wanted:
         return []
-    found = await _rows(graph, _PROPERTY_VALUES, params, timeout_seconds)
+    found = await _read(graph, _PROPERTY_VALUES, params, timeout_seconds)
     return [{key: json_value(row.get(key)) for key in ("global_id", "value", "type")} for row in found]
