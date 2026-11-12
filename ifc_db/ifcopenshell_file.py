@@ -146,6 +146,7 @@ class Builder:
         self.schema = schema
         self.kinds: Counter[str] = Counter()
         self.places: list[dict[str, Any]] = []
+        self.made: dict[int, Any] = {}  # by STEP id, so that a reference needs no lookup in IfcOpenShell
         self._instance = ifcopenshell.entity_instance
 
     def note(self, kind: str, step: int | None, name: str, attribute: str | None = None, detail: str = "") -> None:
@@ -157,10 +158,9 @@ class Builder:
     def value(self, value: Any, leaf: str) -> Any:
         """A value of IFC-DB's reader (``step.py``) in the form IfcOpenShell takes."""
         if isinstance(value, int):
-            try:
-                return self.model.by_id(value)
-            except RuntimeError:
-                raise _Unheld("a reference to an instance the model does not have") from None
+            if value not in self.made:
+                raise _Unheld("a reference to an instance the model does not have")
+            return self.made[value]
         if isinstance(value, list):
             if b"$" in value:
                 raise _Unheld("$ in a list")
@@ -234,34 +234,30 @@ class Builder:
                 else:
                     self.put(target, index, value, "string", None, name, attribute)
 
-    def shells(self, records: Path, max_entities: int) -> set[int]:
-        """Make every instance with its id, unset; returns the ids of those that could not be made."""
-        missing: set[int] = set()
+    def shells(self, records: Path, max_entities: int) -> None:
+        """Make every instance with its id, unset."""
         for count, (step, keyword, _record) in enumerate(_records(records), 1):
             if count > max_entities:
                 raise ValueError(f"the model has more than {max_entities} instances")
             name = keyword.decode("ascii", "replace")
+            if step in self.made:
+                raise ValueError(f"the records hold #{step} twice")
             if keyword[:1] == b"(":
                 self.note("a complex instance", step, name)
             elif step > _LARGEST_ID:
                 self.note("an id above 2**31 - 1", step, name)
             else:
                 try:
-                    self.model.create(name, step)
-                    continue
+                    self.made[step] = self.model.create(name, step)
                 except RuntimeError:
                     self.note("an instance of a class the schema does not have", step, name)
-            missing.add(step)
-        return missing
 
-    def attributes(self, records: Path, missing: set[int]) -> int:
-        """Set the attributes of every instance that was made; returns how many were."""
-        made = 0
+    def attributes(self, records: Path) -> None:
+        """Set the attributes of every instance that was made."""
         for step, keyword, record in _records(records):
-            if step in missing:
+            entity, name = self.made.get(step), keyword.decode("ascii")
+            if entity is None:
                 continue
-            made += 1
-            entity, name = self.model.by_id(step), keyword.decode("ascii")
             try:
                 if "line" in record:
                     parameters = parse_statement(record["line"].encode("latin-1").split(b"=", 1)[1].strip()[:-1])[1]
@@ -283,7 +279,6 @@ class Builder:
                         self.note("* where the schema derives nothing", step, name, attribute.name)
                 else:
                     self.put(entity, index, value, attribute.leaf, step, name, attribute.name)
-        return made
 
     def unheld(self) -> dict[str, Any]:
         return {"count": self.kinds.total(), "kinds": dict(self.kinds), "places": self.places}
@@ -301,11 +296,11 @@ def build(records: Path, *, max_entities: int = 5_000_000) -> tuple[Any, dict[st
     builder = Builder(model, Schema(first["schema"]))
     builder.header(decode_header(first["ifc_header"]))
     start = time.perf_counter()
-    missing = builder.shells(records, max_entities)
+    builder.shells(records, max_entities)
     shells = time.perf_counter()
-    made = builder.attributes(records, missing)
+    builder.attributes(records)
     seconds = {"shells": round(shells - start, 3), "attributes": round(time.perf_counter() - shells, 3)}
-    return model, {"instances": made, "unheld": builder.unheld(), "seconds": seconds}
+    return model, {"instances": len(builder.made), "unheld": builder.unheld(), "seconds": seconds}
 
 
 def _task(name: str) -> Any:
