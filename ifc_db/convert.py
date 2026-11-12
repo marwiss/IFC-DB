@@ -231,7 +231,9 @@ def convert(
     asked to be nodes, so ``geometry_in_blocks`` changes nothing here."""
     try:
         import ifcopenshell
-    except ImportError as exc:  # pragma: no cover - depends on the optional extra
+    except ModuleNotFoundError as exc:  # pragma: no cover - depends on the optional extra
+        if exc.name != "ifcopenshell":
+            raise  # it is there but could not load, as under a memory limit too low for its libraries
         raise ConversionError("IfcOpenShell is not installed; install ifc-db with the extra 'ifcopenshell'") from exc
 
     model = ifcopenshell.open(str(path))
