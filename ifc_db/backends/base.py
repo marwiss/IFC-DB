@@ -89,3 +89,12 @@ class Backend(abc.ABC):
     @abc.abstractmethod
     async def delete_record(self, model_id: str, *, keep: bool) -> None:
         """Remove the record of a STEP model, or, with ``keep``, only its ``imported_at``."""
+
+    # Taking a model out a little at a time
+
+    async def delete_some(self, model_id: str, limit: int) -> int:
+        """Remove at most ``limit`` of the model's blocks, or, when it has none left, of its nodes with their
+        relationships, so that a database at its memory limit can take each step. Returns how many, and 0 when no more
+        than the record is left. A backend that cannot take a few at a time removes them all at once."""
+        await self.delete_blocks(model_id)
+        return await self.delete_entities(model_id)

@@ -172,3 +172,16 @@ class CypherBackend(Backend):
                 "MATCH (m:Model {id: $model_id}) WHERE coalesce(m.format, 'step') = 'step' DETACH DELETE m",
                 model_id=model_id,
             )
+
+    # Taking a model out a little at a time
+
+    async def delete_some(self, model_id: str, limit: int) -> int:
+        for query in (
+            "MATCH (:Model {id: $model_id})-[:HAS_STEP_BLOCK]->(n:StepBlock) WITH n LIMIT $limit DETACH DELETE n "
+            "RETURN count(*) AS n",
+            "MATCH (n:Entity {model_id: $model_id}) WITH n LIMIT $limit DETACH DELETE n RETURN count(*) AS n",
+        ):
+            rows = await self.graph.run(query, model_id=model_id, limit=limit)
+            if count := int(rows[0]["n"]) if rows else 0:
+                return count
+        return 0

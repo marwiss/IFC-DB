@@ -16,13 +16,19 @@ import contextlib
 import json
 import sys
 import tempfile
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
+from ifc_db.backends import as_backend
 from ifc_db.exporter import export_records
 from ifc_db.graph import FORM_VERSION, Graph
-from ifc_db.importer import _now, delete_model, import_records
+from ifc_db.importer import _now, import_records
+
+T = TypeVar("T")
+CLEANUP_BATCH = 100  # blocks or nodes at a time, when what is taken out after a failure may be what filled the memory
+CLEANUP_ATTEMPTS = 6  # a step of it that is refused is tried again, after 0.5, 1, 2, 4 and 8 s
 
 
 @dataclass(frozen=True)
@@ -126,7 +132,10 @@ async def import_file(
     """Convert ``source`` and load it into the graph as the model ``model_id``, which must not exist yet.
 
     The ``Model`` node is ``running`` while it loads and ``done`` with its counts afterwards. If anything fails, what
-    was loaded is taken out again and the model is ``failed``, with the error. Returns the model's properties."""
+    was loaded is taken out again and then the model is ``failed``, with the error, and the error goes on to the
+    caller. What failed may be the database's memory, so the loaded part goes a few blocks or nodes at a time, and a
+    step that is refused is tried again a few times. If it cannot all be taken out, the model's error says so too.
+    Returns the model's properties."""
     rows = await graph.run(
         "MERGE (m:Model {id: $id}) ON CREATE SET m.format = 'step', m.form_version = $form, m.state = 'running', "
         "m.running_at = $now, m.file_name = $name "
@@ -151,15 +160,25 @@ async def import_file(
             )
             counts = await import_records(graph, model_id, records)
     except Exception as exc:
-        with contextlib.suppress(Exception):
-            await delete_model(graph, model_id, keep_model=True)
-        error = f"{type(exc).__name__}: {exc}"[:500]
-        await graph.run(
-            "MATCH (m:Model {id: $id}) SET m.state = 'failed', m.failed_at = $now, m.error = $error",
-            id=model_id,
-            now=_now(),
-            error=error,
-        )
+        error = _error(exc)
+        try:
+            backend = as_backend(graph)
+            while await _patiently(lambda: backend.delete_some(model_id, CLEANUP_BATCH)):
+                pass
+        except Exception as left:
+            error += f"; then what was loaded could not all be taken out, and parts of it are left: {_error(left)}"
+        try:
+            await _patiently(
+                lambda: graph.run(
+                    "MATCH (m:Model {id: $id}) SET m.state = 'failed', m.failed_at = $now, m.error = $error "
+                    "REMOVE m.imported_at",
+                    id=model_id,
+                    now=_now(),
+                    error=error,
+                )
+            )
+        except Exception as unmarked:
+            exc.add_note(f"The model could not be marked failed: {_error(unmarked)}")
         raise
     fields = {
         "schema": header.get("schema"),
@@ -174,6 +193,24 @@ async def import_file(
     }
     await graph.run("MATCH (m:Model {id: $id}) SET m.state = 'done', m += $fields", id=model_id, fields=fields)
     return {"id": model_id, "state": "done", **fields}
+
+
+def _error(exc: Exception) -> str:
+    return f"{type(exc).__name__}: {exc}"[:500]
+
+
+async def _patiently(step: Callable[[], Awaitable[T]]) -> T:
+    """A step of the cleanup, tried again a few times, waiting twice as long each time, since a database at its memory
+    limit refuses at first and has room again once its garbage is collected."""
+    attempt = 0
+    while True:
+        try:
+            return await step()
+        except Exception:
+            attempt += 1
+            if attempt == CLEANUP_ATTEMPTS:
+                raise
+            await asyncio.sleep(0.25 * 2**attempt)
 
 
 async def export_file(graph: Graph, model_id: str, target: Path, *, limits: Limits = DEFAULT_LIMITS) -> int:
