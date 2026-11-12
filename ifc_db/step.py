@@ -21,14 +21,20 @@ A value is one of these:
 
 from __future__ import annotations
 
+import mmap
 import re
+from array import array
+from bisect import bisect_left
 from collections.abc import Iterable, Iterator
+from itertools import islice, pairwise
 from typing import Any, BinaryIO
 
 MAX_NESTING = 32
 MAX_INSTANCE_ID = 2**63 - 1
 _BYTE_ORDER_MARK = b"\xef\xbb\xbf"
 _NEWLINE = b"\n"
+_CHUNK = 1 << 20  # how much of the file is read at a time where it is not read statement by statement
+_NARROW = 0xFFFFFFFF  # the largest place in a file that array("I") holds
 
 _STATEMENT = re.compile(
     rb"""(?:\s++|/\*.*?\*/)*+                 # layout and comments between statements
@@ -313,20 +319,34 @@ def _schema_name(parameters: list[Any]) -> str:
 
 
 class StepFile:
-    """One exchange structure. Statements are parsed when they are asked for; only the file's bytes are kept."""
+    """One exchange structure. Statements are parsed when they are asked for; only the file's bytes are kept, which may
+    be a memory map of the file, and where each instance stands in them, in compact tables.
 
-    def __init__(self, data: bytes) -> None:
+    A place is where an instance stands among the instances of the file, counted from 0.
+    """
+
+    def __init__(self, data: bytes | mmap.mmap) -> None:
         self.data = data
         self.header: dict[bytes, bytes] = {}
         self.header_values: list[tuple[bytes, list[Any]]] = []
         self.schema = ""
-        self._spans: dict[int, tuple[int, int]] = {}
+        wide = "I" if len(data) <= _NARROW else "q"
+        self._ids = array("q")
+        self._starts = array(wide)
+        self._ends = array(wide)
+        self._sorted = self._ids  # the ids in ascending order, to look one up in
+        self._order: array[int] | None = None  # the place of each of those, unless the file has its ids in order
+        self._keywords: tuple[list[bytes], array[int]] | None = None
         self._scan()
+
+    def _line(self, position: int) -> int:
+        data = self.data
+        return 1 + sum(data[at : min(at + _CHUNK, position)].count(_NEWLINE) for at in range(0, position, _CHUNK))
 
     def _statement(self, position: int) -> re.Match[bytes]:
         match = _STATEMENT.match(self.data, position)
         if match is None:
-            raise StepError(f"line {self.data.count(_NEWLINE, 0, position) + 1} starts no statement")
+            raise StepError(f"line {self._line(position)} starts no statement")
         return match
 
     def _word(self, position: int, word: bytes) -> int:
@@ -337,7 +357,7 @@ class StepFile:
         return match.end()
 
     def _scan(self) -> None:
-        position = len(_BYTE_ORDER_MARK) if self.data.startswith(_BYTE_ORDER_MARK) else 0
+        position = len(_BYTE_ORDER_MARK) if self.data[: len(_BYTE_ORDER_MARK)] == _BYTE_ORDER_MARK else 0
         position = self._word(position, b"ISO-10303-21")
         position = self._word(position, b"HEADER")
         while True:
@@ -352,52 +372,127 @@ class StepFile:
             if keyword == b"FILE_SCHEMA":
                 self.schema = _schema_name(parameters)
         position = self._word(position, b"DATA")
-        spans = self._spans
+        ids, starts, ends = self._ids, self._starts, self._ends
+        last = -1
+        ascending = True
         while True:
             match = self._statement(position)
             position = match.end()
             number = match.group(1)
             if number is None:
                 if match.group(2).strip() != b"ENDSEC":
-                    raise StepError(f"line {self.data.count(_NEWLINE, 0, match.start()) + 1} is not an instance")
+                    raise StepError(f"line {self._line(match.start())} is not an instance")
                 break
             step_id = _instance_id(number)
-            if step_id in spans:
-                raise StepError(f"instance #{step_id} is defined twice")
-            spans[step_id] = match.span(2)
+            if step_id > last:
+                last = step_id
+            elif ascending:
+                if step_id == last:
+                    raise StepError(f"instance #{step_id} is defined twice")
+                ascending = False  # an id that stands twice is found when they are sorted
+            ids.append(step_id)
+            start, end = match.span(2)
+            starts.append(start)
+            ends.append(end)
         self._word(position, b"END-ISO-10303-21")
+        if not ascending:
+            self._sort()
+
+    def _sort(self) -> None:
+        """Sort the ids to look them up in, and refuse the first one in the file that stands there twice."""
+        ids = self._ids
+        shift = len(ids).bit_length()
+        keys = sorted((step_id << shift) | place for place, step_id in enumerate(ids))  # by id, then by place
+        self._sorted = array("q", (key >> shift for key in keys))
+        self._order = array("q", (key & ((1 << shift) - 1) for key in keys))
+        del keys
+        pairs = zip(islice(self._order, 1, None), pairwise(self._sorted), strict=True)
+        twice = [place for place, (one, other) in pairs if one == other]
+        if twice:
+            raise StepError(f"instance #{ids[min(twice)]} is defined twice")
 
     def __len__(self) -> int:
-        return len(self._spans)
+        return len(self._ids)
 
-    def __contains__(self, step_id: int) -> bool:
-        return step_id in self._spans
+    def __contains__(self, step_id: object) -> bool:
+        return self.place(step_id) >= 0
 
     def __getitem__(self, step_id: int) -> tuple[bytes, list[Any]]:
-        start, end = self._spans[step_id]
-        return parse_statement(self.data[start:end])
+        _step_id, keyword, parameters = self.at(self._place_of(step_id))
+        return keyword, parameters
 
     def __iter__(self) -> Iterator[tuple[int, bytes, list[Any]]]:
-        data = self.data
-        for step_id, (start, end) in self._spans.items():
-            keyword, parameters = parse_statement(data[start:end])
-            yield step_id, keyword, parameters
+        for place in range(len(self._ids)):
+            yield self.at(place)
 
     def ids(self) -> list[int]:
-        return list(self._spans)
+        return self._ids.tolist()
+
+    def place(self, step_id: object) -> int:
+        """Where the instance with this id stands, or -1 if the file has none."""
+        if not isinstance(step_id, int):
+            return -1
+        ids = self._sorted
+        index = bisect_left(ids, step_id)
+        if index == len(ids) or ids[index] != step_id:
+            return -1
+        return index if self._order is None else self._order[index]
+
+    def _place_of(self, step_id: int) -> int:
+        place = self.place(step_id)
+        if place < 0:
+            raise KeyError(step_id)
+        return place
+
+    def at(self, place: int) -> tuple[int, bytes, list[Any]]:
+        """The id, the keyword and the parameters of the instance at a place."""
+        keyword, parameters = parse_statement(self.data[self._starts[place] : self._ends[place]])
+        return self._ids[place], keyword, parameters
+
+    def places_by_id(self) -> Iterable[int]:
+        """The places of the instances, in order of id."""
+        return range(len(self._ids)) if self._order is None else self._order
+
+    def _keyword_at(self, place: int) -> bytes:
+        match = _KEYWORD.match(self.data, self._starts[place], self._ends[place])
+        return match.group(1).upper() if match else self.at(place)[1]
 
     def keyword_of(self, step_id: int) -> bytes:
         """An instance's keyword, without parsing it where that can be helped."""
-        start, end = self._spans[step_id]
-        match = _KEYWORD.match(self.data, start, end)
-        return match.group(1).upper() if match else self[step_id][0]
+        return self._keyword_at(self._place_of(step_id))
+
+    def keywords(self) -> tuple[list[bytes], array[int]]:
+        """The keywords of the file once each, and for each place the index of its instance's keyword among them."""
+        if self._keywords is None:
+            names: list[bytes] = []
+            index: dict[bytes, int] = {}
+            codes = array("I")
+            for place in range(len(self._ids)):
+                keyword = self._keyword_at(place)
+                code = index.get(keyword)
+                if code is None:
+                    code = index[keyword] = len(names)
+                    names.append(keyword)
+                codes.append(code)
+            self._keywords = names, codes
+        return self._keywords
+
+    def ids_of(self, keyword: bytes) -> list[int]:
+        """The ids of the instances with this keyword, in the order of the file."""
+        names, codes = self.keywords()
+        if keyword not in names:
+            return []
+        code, ids = names.index(keyword), self._ids
+        return [ids[place] for place, found in enumerate(codes) if found == code]
 
     def text_of(self, step_id: int, limit: int = 200) -> str:
         """How the instance is written, for a report."""
-        start, end = self._spans[step_id]
+        place = self._place_of(step_id)
+        start, end = self._starts[place], self._ends[place]
         text = self.data[start : min(end, start + limit)].decode("ascii", "replace")
         return f"#{step_id}={text}…" if end - start > limit else f"#{step_id}={text}"
 
     def raw_bytes(self) -> int:
         """How many bytes above 0x7F the file holds. None of them belongs in an exchange structure."""
-        return len(self.data.translate(None, _ASCII))
+        data = self.data
+        return sum(len(data[at : at + _CHUNK].translate(None, _ASCII)) for at in range(0, len(data), _CHUNK))
