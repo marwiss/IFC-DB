@@ -812,3 +812,20 @@ def test_an_attribute_that_holds_what_ifc_has_not_stops_the_writing_and_says_whe
     instances, step = _with_on_the_first_named_node(tmp_path, "Name", value)
     with pytest.raises(ValueError, match=rf"^#{step} IFC\w+: {says}$"):
         write_records(instances, tmp_path / "written.ifc")
+
+
+@pytest.mark.parametrize(
+    "form",
+    [{"include_geometry": False}, {"include_geometry": True}, {"include_geometry": False, "geometry_in_blocks": True}],
+    ids=["skeleton", "nodes", "blocks"],
+)
+@pytest.mark.parametrize("fixture", sorted(path.name for path in FIXTURES_DIR.glob("*.ifc")))
+def test_a_file_ifc_db_wrote_comes_back_byte_for_byte(fixture: str, form: dict[str, bool], tmp_path: Path) -> None:
+    """A file in another layout comes back as the same model, not the same bytes: its line ends, the spacing inside a
+    statement, the spelling of a number and the order of the instances are the writer's. One the writer wrote comes back
+    byte for byte, so its SHA-256 holds."""
+    (tmp_path / "once").mkdir()
+    (tmp_path / "twice").mkdir()
+    once = there_and_back((FIXTURES_DIR / fixture).read_bytes(), tmp_path / "once", **form)
+    twice = there_and_back(once, tmp_path / "twice", **form)
+    assert twice == once

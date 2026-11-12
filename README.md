@@ -1,7 +1,7 @@
 # IFC-DB
 
 IFC-DB puts a building model into a graph database and gets it back out again,
-without losing anything. An IFC file goes in, and the same file comes out. A change
+without losing anything. An IFC file goes in, and the same model comes out. A change
 made in the database shows up in the file.
 
 It is a Python library for Neo4j and Memgraph, with portable Cypher. It reads
@@ -62,8 +62,11 @@ other data.
 - It **puts an IFC file into the database**, one record at a time, with every
   link kept.
 - It **writes the file back** from the database. An unchanged model comes back as
-  the very same file, character for character. A model that was changed in the
-  database comes back with the change and nothing else.
+  the same model: the same records with the same numbers, every value exactly,
+  and the same header. The file is laid out the way IFC-DB writes files, so a
+  file IFC-DB wrote comes back byte for byte, while one from another program may
+  differ in its line ends, its spacing or the order of its records. A model that
+  was changed in the database comes back with the change and nothing else.
 - It **works out where every part of the building is**, as a box in metres, so
   that questions about distance and position can be asked.
 - It **names every part** of the building by its lasting id and the way to it, not
@@ -498,7 +501,10 @@ none.
 
 There is no tolerance. A REAL is compared by its bits, since a double survives
 text, JSON and Bolt exactly when it is written in its shortest form. *Identical*
-asks for the same ids, the same order in SETs and the same header too.
+asks for the same ids, the same order in SETs and the same header too. It is not
+the same bytes: the writer puts one instance on each line, in order of id, with
+LF line ends and its own spacing, so the bytes, and the SHA-256, come back the
+same for a file the writer wrote, not for every file.
 
 The comparison reads the files with IFC-DB's own reader, and checks a pairing it
 has built against the files alone, so a defect can give a wrong "not the same"
