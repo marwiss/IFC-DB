@@ -49,6 +49,20 @@ class SchemaGraph(Protocol):
 DDL_ATTEMPTS = 8
 
 
+class MemoryLimitExceeded(RuntimeError):
+    """The database refused a query at its memory limit, as Memgraph does with ``--memory-limit``. It is not tried
+    again, for the memory stays full until something is taken out."""
+
+
+def _at_memory_limit(exc: Exception) -> bool:
+    """Whether a transient error is Memgraph's "Memory limit exceeded"."""
+    return "transient" in type(exc).__name__.lower() and "memory limit exceeded" in str(exc).lower()
+
+
+def _refused(exc: Exception) -> MemoryLimitExceeded:
+    return MemoryLimitExceeded(f"the database is at its memory limit: {getattr(exc, 'message', None) or exc}")
+
+
 class Neo4jGraph:
     """A :class:`Graph` over the official async driver (``neo4j.AsyncGraphDatabase.driver``), for Neo4j and Memgraph."""
 
@@ -57,13 +71,26 @@ class Neo4jGraph:
         self.database = database
 
     async def run(self, query: str, /, **params: Any) -> list[dict[str, Any]]:
-        records, _summary, _keys = await self.driver.execute_query(query, parameters_=params, database_=self.database)
-        return [record.data() for record in records]
+        """The query in a write transaction that the driver tries again on a transient error, as ``execute_query``
+        does, but not at the memory limit, which raises :class:`MemoryLimitExceeded` at once."""
+
+        async def work(tx: Any) -> list[dict[str, Any]]:
+            try:
+                return [record.data() async for record in await tx.run(query, params)]
+            except Exception as exc:
+                if _at_memory_limit(exc):
+                    raise _refused(exc) from exc  # no driver error, so the driver does not try it again
+                raise
+
+        bookmarks = self.driver.execute_query_bookmark_manager  # as execute_query has it
+        async with self.driver.session(database=self.database, bookmark_manager=bookmarks) as session:
+            return await session.execute_write(work)
 
     async def ddl(self, statement: str) -> None:
         """A schema statement outside any transaction, which Memgraph asks for. One that exists already is no error.
         A transient error is tried again for about half a minute, waiting twice as long each time: Memgraph changes its
-        schema only with sole access to the storage, and refuses while other queries run."""
+        schema only with sole access to the storage, and refuses while other queries run. The memory limit raises
+        :class:`MemoryLimitExceeded` at once."""
         for attempt in range(DDL_ATTEMPTS):
             try:
                 async with self.driver.session(database=self.database) as session:
@@ -73,6 +100,8 @@ class Neo4jGraph:
                 message = str(exc).lower()
                 if any(marker in message for marker in _ALREADY):
                     return
+                if _at_memory_limit(exc):
+                    raise _refused(exc) from exc
                 if "transient" not in type(exc).__name__.lower() or attempt == DDL_ATTEMPTS - 1:
                     raise
                 await asyncio.sleep(0.25 * 2**attempt)
