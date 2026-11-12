@@ -10,11 +10,12 @@ import pytest
 
 from ifc_db.equivalence import compare_files
 from ifc_db.files import export_file, import_file
+from ifc_db.importer import model_facts
 from ifc_db.spatial import SpatialError, add_spatial, overlapping_boxes
 from tests.conftest import FIXTURES_DIR, Target
 
 pytestmark = pytest.mark.integration
-pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
+ifcopenshell = pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
 pytest.importorskip("neo4j", reason="the neo4j extra is not installed")
 
 SPATIAL = FIXTURES_DIR / "spatial.ifc"
@@ -55,6 +56,14 @@ async def test_the_boxes_answer_the_same_cypher_on_both_and_the_file_stays_the_s
         "m.spatial_at IS NOT NULL AS at"
     )
     assert model == {"products": 7, "failed": 1, "at": True}
+    facts = await model_facts(graph, "spatial")
+    assert facts is not None and isinstance(facts["spatial_at"], str)
+    assert {key: value for key, value in facts.items() if key.startswith("spatial_") and key != "spatial_at"} == {
+        "spatial_failed": 1,
+        "spatial_ifcopenshell": ifcopenshell.version,
+        "spatial_meshes": False,
+        "spatial_products": 7,
+    }, "as on Grafeo (tests/test_grafeo_spatial.py)"
 
     back = tmp_path / "back.ifc"
     await export_file(graph, "spatial", back)

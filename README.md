@@ -789,21 +789,27 @@ differ, IFC-DB keeps to what both do alike:
 ## Grafeo (experimental)
 
 **In short:** a model can also be kept in Grafeo and comes back from it as the
-same file. So far that is reading a model in, its record, writing it out and
-taking it away; the named queries, the paths, a merge and the boxes do not work
-on Grafeo yet.
+same file. So far that is reading a model in, its record, writing it out,
+taking it away and the boxes; the named queries, the paths and a merge do not
+work on Grafeo yet.
 
 **In detail:**
 
 `GrafeoBackend(url, token=None, ca_file=None)` from `ifc_db.backends.grafeo`
 speaks GQL to Grafeo's HTTP API with Python's standard library, so it needs no
 extra. It goes where a graph goes in `import_records`, `export_records`,
-`model_facts`, `models` and `delete_model`. On Grafeo 0.6.2 every test file, in
-each of the three forms, gives the same records as Neo4j and an identical file.
+`model_facts`, `models`, `delete_model`, `add_spatial`, `import_spatial` and
+`overlapping_boxes`. On Grafeo 0.6.2 every test file, in each of the three forms,
+gives the same records as Neo4j and an identical file.
 
 - The graph has the labels, relationship types and properties it has on Neo4j.
   Grafeo has no points, so a row of points is a list of lists of numbers, as an
   export gives it from Neo4j too.
+- The boxes are lists of numbers too: `bbox_centre` is `[x, y, z]`, so GQL asks
+  for `n.bbox_centre[0]` where Cypher asks for `n.bbox_centre.x`, and
+  `mesh_points` is a list of such lists. There is no point index, so
+  `overlapping_boxes` compares the boxes of every pair of products, and gives
+  the same pairs in the same order as on Neo4j.
 - Every value goes as a parameter, since a number written into GQL with a
   decimal point is an exact DECIMAL, not a float.
 - An `https://` address always has its certificate checked, against the
