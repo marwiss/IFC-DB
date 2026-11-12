@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from ifc_db.exporter import PAGE
-from ifc_db.files import DEFAULT_LIMITS, Limits, _now, run_worker
+from ifc_db.files import DEFAULT_LIMITS, Limits, _check_size, _now, run_worker
 from ifc_db.graph import FORM_VERSION, Graph, is_whole
 from ifc_db.lossless import NATIVE
 from ifc_db.records import BATCH, MAX_BATCH_BYTES
@@ -540,6 +540,8 @@ async def import_ifcx(
     try:
         with tempfile.TemporaryDirectory(prefix="ifc-db-") as tmp:
             out = Path(tmp) / "records.jsonl"
+            for source in sources:
+                _check_size(source, limits)
             command = [sys.executable, "-m", "ifc_db.ifcx", "read", *map(str, sources), str(out)]
             command += ["--memory-mb", str(limits.memory_mb), "--max-entries", str(limits.max_entities)]
             header = json.loads((await run_worker(command, "reading IFCX", limits.timeout_seconds)).splitlines()[-1])

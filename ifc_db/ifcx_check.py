@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ifc_db.files import DEFAULT_LIMITS, Limits, run_worker
+from ifc_db.files import DEFAULT_LIMITS, Limits, _check_size, run_worker
 
 MAX_REPORTED = 10_000
 MANIFEST = "manifest.json"
@@ -183,6 +183,8 @@ async def check_ifcx(
     paths: list[Path], *, schemas: Path | None = None, limits: Limits = DEFAULT_LIMITS
 ) -> dict[str, Any]:
     """The check of IFCX files, composed, in the worker; ``schemas`` is where :func:`fetch_schemas` put the imports."""
+    for path in paths:
+        _check_size(path, limits)
     command = [sys.executable, "-m", "ifc_db.ifcx_check", "--memory-mb", str(limits.memory_mb)]
     command += ["--schemas", str(schemas)] if schemas else []
     answer = await run_worker(

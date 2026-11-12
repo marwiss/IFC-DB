@@ -111,7 +111,9 @@ def plan_of(name: str) -> Plan:
     """The plan of the schema IfcOpenShell knows by ``name``. Made once and kept: treat it as read-only."""
     try:
         from ifcopenshell import ifcopenshell_wrapper
-    except ImportError as exc:  # pragma: no cover - depends on the optional extra
+    except ModuleNotFoundError as exc:  # pragma: no cover - depends on the optional extra
+        if exc.name != "ifcopenshell":
+            raise  # it is there but could not load, as under a memory limit too low for its libraries
         raise StepError("IfcOpenShell is not installed; install ifc-db with the extra 'ifcopenshell'") from exc
     try:
         schema: Any = ifcopenshell_wrapper.schema_by_name(name)
