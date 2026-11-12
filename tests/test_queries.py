@@ -10,6 +10,8 @@ from typing import Any
 import pytest
 
 from ifc_db.backends.cypher import CypherBackend
+from ifc_db.backends.grafeo import GrafeoBackend
+from ifc_db.backends.grafeo_queries import GQL, NUMBERS
 from ifc_db.queries import (
     _PROPERTY_VALUES,
     KINDS,
@@ -207,3 +209,32 @@ async def test_a_backend_is_asked_as_a_graph_is(monkeypatch: pytest.MonkeyPatch)
     found = await property_values(backend, "m", pset="Reuse", property="GTIN", global_ids=[WALL])
     assert found == [{"global_id": WALL, "value": None, "type": None}]
     assert graph.asked[1][0] == _PROPERTY_VALUES.cypher and "LIMIT" not in graph.asked[1][0]
+
+
+async def test_a_query_a_backend_has_no_text_for_is_unknown_there_and_nothing_is_asked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(QUERIES, ADDED.name, ADDED)
+    grafeo = GrafeoBackend("http://127.0.0.1:9")  # nothing answers there, and nothing is sent
+    assert all(grafeo.has_query(query) for name, query in QUERIES.items() if name != ADDED.name)
+    assert grafeo.has_query(_PROPERTY_VALUES) and not grafeo.has_query(ADDED)
+    with pytest.raises(UnknownQuery, match="grafeo has no query named 'fire-ratings'"):
+        await run_query(grafeo, "m", "fire-ratings", {"rating": "EI 60"})
+
+
+@pytest.mark.parametrize("name", [*QUERIES, _PROPERTY_VALUES.name])
+def test_grafeos_text_only_reads_names_its_model_and_takes_every_value_as_a_parameter(name: str) -> None:
+    query = QUERIES.get(name, _PROPERTY_VALUES)
+    text = GQL[name]
+    assert not _WRITES.search(text) and not re.search(r"\bINSERT\b", text, re.IGNORECASE)
+    assert text.lstrip().startswith("MATCH (m:Model {id: $model_id})")
+    assert text.rstrip().endswith("LIMIT $row_limit") == (name in QUERIES), "a lookup has no limit on its rows"
+    assert not re.search(r"\d\.\d|\.\d|\d[eE]\d", text), "a number with a decimal point would be a DECIMAL"
+    used = set(re.findall(r"\$([A-Za-z_]+)", text)) - {"model_id", "row_limit"} - set(NUMBERS)
+    declared = (
+        {parameter.name for parameter in query.parameters} if name in QUERIES else {"pset", "property", "global_ids"}
+    )
+    assert used == declared
+    returned = text[text.rindex("RETURN") :].split("ORDER BY")[0]
+    for column in query.columns:
+        assert re.search(rf"\b{column}\b", returned), column
