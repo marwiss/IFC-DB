@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ifc_db.files import DEFAULT_LIMITS, Limits, _now, run_worker
+from ifc_db.files import DEFAULT_LIMITS, Limits, _check_size, _now, run_worker
 from ifc_db.graph import Dialect, Graph, Neo4jGraph, is_whole, rebuild_point_indexes
 from ifc_db.records import BATCH
 
@@ -532,6 +532,7 @@ async def spatial_file(
     source: Path, target: Path, *, threads: int = 2, limits: Limits = DEFAULT_LIMITS
 ) -> dict[str, Any]:
     """Write the geometry records of ``source`` to ``target`` in the worker. Returns the end record."""
+    _check_size(source, limits)
     command = [sys.executable, "-m", "ifc_db.spatial", str(source), str(target)]
     command += [
         "--memory-mb",
