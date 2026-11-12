@@ -17,6 +17,7 @@ import urllib.request
 from collections.abc import AsyncIterator, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -41,12 +42,14 @@ def _targets() -> list[str]:
     return ["neo4j", "memgraph"] if os.environ.get("IFC_DB_TEST_MEMGRAPH") == "1" else ["neo4j"]
 
 
-@pytest.fixture(scope="session", params=_targets())
-def target(request: pytest.FixtureRequest) -> Iterator[Target]:
+@contextlib.contextmanager
+def database(dialect: str, name: str | None = None) -> Iterator[Target]:
+    """A Neo4j or a Memgraph in a container, for as long as the block runs; named ``ifclpg-<dialect>-<name>-<pid>``
+    when ``name`` is given."""
     from testcontainers.core.container import DockerContainer
     from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
-    if request.param == "neo4j":
+    if dialect == "neo4j":
         container = (
             DockerContainer(NEO4J_IMAGE)
             .with_env("NEO4J_AUTH", f"neo4j/{NEO4J_PASSWORD}")
@@ -63,13 +66,22 @@ def target(request: pytest.FixtureRequest) -> Iterator[Target]:
             .waiting_for(LogMessageWaitStrategy(re.compile(r"You are running Memgraph")).with_startup_timeout(120))
         )
         auth = ("", "")  # Memgraph takes empty credentials; no auth at all is refused
+    if name is not None:
+        container = container.with_name(f"ifclpg-{dialect}-{name}-{os.getpid()}")
     with container:
         uri = f"bolt://{container.get_container_host_ip()}:{container.get_exposed_port(7687)}"
-        yield Target(request.param, uri, auth)
+        yield Target(dialect, uri, auth)
 
 
-@pytest.fixture
-async def graph(target: Target) -> AsyncIterator[object]:
+@pytest.fixture(scope="session", params=_targets())
+def target(request: pytest.FixtureRequest) -> Iterator[Target]:
+    with database(request.param) as found:
+        yield found
+
+
+@contextlib.asynccontextmanager
+async def connected(target: Target) -> AsyncIterator[Any]:
+    """A :class:`~ifc_db.graph.Neo4jGraph` on an empty database, with the schema."""
     from neo4j import AsyncGraphDatabase
     from neo4j.exceptions import ServiceUnavailable
 
@@ -91,6 +103,12 @@ async def graph(target: Target) -> AsyncIterator[object]:
         yield graph
     finally:
         await driver.close()
+
+
+@pytest.fixture
+async def graph(target: Target) -> AsyncIterator[object]:
+    async with connected(target) as found:
+        yield found
 
 
 def needs_grafeo() -> None:
