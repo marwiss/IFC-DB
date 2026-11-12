@@ -122,3 +122,12 @@ class Backend(abc.ABC):
         within ``clearance`` of each other, leaving out the classes in ``exclude``; within one model, each pair once,
         with the lower STEP id first. Each pair is ``{"step", "global_id", "ifc_class", "other_step",
         "other_global_id", "other_ifc_class"}``, in the order of ``step`` and then ``other_step``."""
+
+    # Taking a model out a little at a time
+
+    async def delete_some(self, model_id: str, limit: int) -> int:
+        """Remove at most ``limit`` of the model's blocks, or, when it has none left, of its nodes with their
+        relationships, so that a database at its memory limit can take each step. Returns how many, and 0 when no more
+        than the record is left. A backend that cannot take a few at a time removes them all at once."""
+        await self.delete_blocks(model_id)
+        return await self.delete_entities(model_id)

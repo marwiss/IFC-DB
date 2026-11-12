@@ -268,6 +268,14 @@ its counts, or `failed`, with the error and nothing else of the model left. A
 model id that is taken is refused. Several models share one database, told apart
 by `model_id`.
 
+A full database ends the same way. Memgraph with `--memory-limit` refuses a
+query with a transient error that says "Memory limit exceeded", which the driver
+would try again and again. `Neo4jGraph` raises `MemoryLimitExceeded` at once
+instead, and tries other transient errors again as the driver does. The import
+then takes out what it loaded 100 blocks or nodes at a time, tries a refused
+step again for up to 15 s, and only then marks the model `failed`. If parts of
+the model cannot be taken out, its error says so after the first error.
+
 The import keeps the model's record itself. `import_records` makes the `Model` if
 it is not there, sets what the records say of it, and sets `imported_at` when the
 last record is in. A model that is taken out loses it again. So a model with
