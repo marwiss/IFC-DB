@@ -4,8 +4,20 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 
-from ifc_db.backends.memgraph import holds, neo4j_form, rich_entity
+import pytest
+
+from ifc_db.backends.memgraph import (
+    Constraint,
+    agreed_enums,
+    holds,
+    neo4j_form,
+    reference_trigger,
+    rich_entity,
+    schema_constraints,
+)
+from ifc_db.plan import plan_of
 from ifc_db.records import NewEntity
 
 ROWS = [[1, 2, 3], [3, 2, 1]]
@@ -51,3 +63,61 @@ def test_what_is_read_back_is_neo4js_form_byte_for_byte() -> None:
 def test_what_memgraph_holds_as_it_is() -> None:
     assert holds([[1, -(2**63), 2**63 - 1], [True, 0.5, -0.0, "å 😀", None], {"t": "x", "v": [], "n": None}])
     assert not any(holds(value) for value in ([2**63], [float("nan")], ["\x00"], {"t": "\ud83d"}, [(1, 2)]))
+
+
+# The constraints, made from the plans
+
+
+def test_each_schema_alone_has_a_type_a_requirement_and_one_unique_global_id() -> None:
+    pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
+    counts = {}
+    for name in ("IFC2X3", "IFC4", "IFC4X3_ADD2"):
+        for rich in (False, True):
+            found = Counter(item.kind for item in schema_constraints([plan_of(name)], rich=rich))
+            counts[name, rich] = (found["typed"], found["exists"], found["unique"])
+    # The prototype had 855, 1042 and 1157 typed and 407 required for IFC2X3; a NUMBER and a LOGICAL have no one type
+    # here, and a nested list that is no list of points has one only in the rich form.
+    assert counts == {
+        ("IFC2X3", False): (841, 407, 1),
+        ("IFC2X3", True): (841, 407, 1),
+        ("IFC4", False): (1021, 398, 1),
+        ("IFC4", True): (1026, 398, 1),
+        ("IFC4X3_ADD2", False): (1136, 443, 1),
+        ("IFC4X3_ADD2", True): (1142, 443, 1),
+    }
+
+
+def test_a_constraint_is_made_only_where_the_schemas_agree() -> None:
+    pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
+    ifc2x3, ifc4 = plan_of("IFC2X3"), plan_of("IFC4")
+    together = set(schema_constraints([ifc2x3, ifc4]))
+    alone = set(schema_constraints([ifc2x3])) | set(schema_constraints([ifc4]))
+    assert together <= alone and len(alone - together) == 106
+    approval = Constraint("exists", "IfcApproval", ("Identifier",))  # required in IFC2X3, optional in IFC4
+    assert approval in set(schema_constraints([ifc2x3])) and approval not in together
+    storey = Constraint("typed", "IfcBuildingStorey", ("Elevation",), "FLOAT")
+    assert storey in together and Constraint("unique", "IfcRoot", ("GlobalId", "model_id")) in together
+    sub_context = Constraint("exists", "IfcGeometricRepresentationContext", ("CoordinateSpaceDimension",))
+    assert sub_context not in together, "a subclass derives it, so its nodes do not have it"
+
+
+def test_enumerations_are_enum_types_where_the_schemas_have_the_same_words() -> None:
+    pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
+    ifc2x3, ifc4 = plan_of("IFC2X3"), plan_of("IFC4")
+    assert len(agreed_enums([ifc4])) == 206 and len(agreed_enums([ifc2x3, ifc4])) == 184
+    kind = next(
+        item
+        for item in schema_constraints([ifc4], enums={"IfcWallTypeEnum"})
+        if item.label == "IfcWall" and item.properties == ("PredefinedType",)
+    )
+    assert (kind.type, kind.enum) == ("ENUM", "IfcWallTypeEnum") and "STANDARD" in kind.words
+    assert kind.statement() == "CREATE CONSTRAINT ON (n:IfcWall) ASSERT n.PredefinedType IS TYPED ENUM"
+
+
+def test_the_trigger_has_the_classes_each_reference_may_point_at() -> None:
+    pytest.importorskip("ifcopenshell", reason="IfcOpenShell is not installed")
+    statement = reference_trigger([plan_of("IFC2X3")])
+    assert statement.startswith("CREATE TRIGGER ifc_db_references ON --> CREATE BEFORE COMMIT EXECUTE")
+    assert "OBJECT_PLACEMENT: [{owner: 'IfcProduct', targets: ['IfcObjectPlacement']}]" in statement
+    assert statement.count("{owner: ") == 439, "the prototype's rules for IFC2X3, under 362 relationship types"
+    assert "e.position IS NOT NULL" in statement, "an inverse relationship has no position and is not looked at"

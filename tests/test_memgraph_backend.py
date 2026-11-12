@@ -1,7 +1,9 @@
 # This file was generated with the assistance of an AI coding tool.
-"""Memgraph's own backend: today's graph by default, and the richer form, which reads back as Neo4j's form.
+"""Memgraph's own backend: today's graph by default, the richer form, which reads back as Neo4j's form, and the strict
+mode.
 
-These run on a Memgraph and a Neo4j of their own, for this module alone, when ``IFC_DB_TEST_MEMGRAPH=1``.
+These run on a Memgraph of their own, for this module alone, when ``IFC_DB_TEST_MEMGRAPH=1``, so that no constraint or
+trigger is left behind for the other tests.
 """
 
 from __future__ import annotations
@@ -43,7 +45,21 @@ def memgraph_target() -> Iterator[Target]:
 @pytest.fixture
 async def memgraph(memgraph_target: Target) -> AsyncIterator[Any]:
     async with connected(memgraph_target) as graph:
-        yield graph
+        try:
+            yield graph
+        finally:
+            await MemgraphBackend(graph).drop_constraints()
+
+
+async def _refused(graph: Any, statement: str, **params: Any) -> str | None:
+    """Why Memgraph refused a change, or None when it made it. In a transaction of its own, so that the driver does not
+    try again: a trigger's refusal is a transient error, which a managed transaction tries for half a minute."""
+    try:
+        async with graph.driver.session() as session:
+            await (await session.run(statement, **params)).consume()
+    except Exception as exc:  # the refusal is what is looked for
+        return str(exc)
+    return None
 
 
 def _snapshot(fixture: str, form: str) -> dict[str, Any]:
@@ -123,3 +139,94 @@ async def test_every_kind_of_value_comes_back_from_the_rich_form_as_from_todays(
     comparison = compare_files(source, written[True])
     assert comparison.identical, comparison.checks
     assert written[True].read_bytes() == written[False].read_bytes(), "the same file from either form"
+
+
+# The strict mode
+
+
+async def test_the_constraints_refuse_a_wrong_change_after_the_load_and_let_a_right_one_through(memgraph: Any) -> None:
+    backend = MemgraphBackend(memgraph, rich=True)
+    await import_file(backend, FIXTURES_DIR / "storey_placement.ifc", MODEL, include_geometry=True)
+    report = await backend.apply_constraints(enums=True)
+    assert report["schemas"] == ["IFC4X3_ADD2"] and report["refused"] == [], report["refused"]
+    assert (report["typed"], report["exists"], report["unique"], report["trigger"]) == (1142, 443, 1, True)
+    assert report["enums"] == 243 and report["disagreed"] == 0
+    storey, other = f"{MODEL}:40", "0Storey000000000000005"
+    move = (
+        "MATCH (n:Entity {id: $id})-[r:OBJECT_PLACEMENT]->(), (t:Entity {id: $to}) "
+        "DELETE r CREATE (n)-[:OBJECT_PLACEMENT {position: 0}]->(t)"
+    )
+    enum = "MATCH (n:Entity {id: $id}) SET n.CompositionType = ToEnum('IfcElementCompositionEnum', $word)"
+    wrong = {
+        "IS TYPED FLOAT": ("MATCH (n:Entity {id: $id}) SET n.Elevation = 'high'", {}),
+        "existence constraint": ("MATCH (n:Entity {id: $id}) REMOVE n.GlobalId", {}),
+        "unique constraint": ("MATCH (n:Entity {id: $id}) SET n.GlobalId = $other", {"other": other}),
+        "ifc_db_references": (move, {"to": f"{MODEL}:4"}),  # a point, which is no placement
+        "IS TYPED ENUM": ("MATCH (n:Entity {id: $id}) SET n.CompositionType = 'ELEMENT'", {}),
+        "BANANA": (enum, {"word": "BANANA"}),
+    }
+    for why, (statement, params) in wrong.items():
+        refusal = await _refused(memgraph, statement, id=storey, **params)
+        assert refusal is not None and why in refusal, (why, refusal)
+    right = [
+        ("MATCH (n:Entity {id: $id}) SET n.Elevation = 2.5", {}),
+        (enum, {"word": "PARTIAL"}),
+        (move, {"to": f"{MODEL}:51"}),
+    ]
+    for statement, params in right:
+        assert await _refused(memgraph, statement, id=storey, **params) is None, statement
+    assert await backend.drop_constraints() == 1142 + 443 + 1
+    assert await _refused(memgraph, "MATCH (n:Entity {id: $id}) SET n.Elevation = 'high'", id=storey) is None
+    rows = await memgraph.run("MATCH (n:Entity {id: $id}) RETURN n.CompositionType AS kind", id=storey)
+    assert rows == [{"kind": "PARTIAL"}], "an ENUM value is its word again"
+
+
+BROKEN = (
+    "#1=IFCPROJECT('0000000000000000000001',$,'p',$,$,$,$,$,$);",
+    "#2=IFCBUILDINGSTOREY('0000000000000000000002',$,'s',$,$,#3,$,$,.ELEMENT.,'high');",
+    "#3=IFCLOCALPLACEMENT($,#4);",
+    "#4=IFCAXIS2PLACEMENT3D(#5,$,$);",
+    "#5=IFCCARTESIANPOINT((0.,0.,0.));",
+    "#6=IFCWALL($,$,'w',$,$,$,$,$,$);",
+    "#7=IFCBUILDINGSTOREY('0000000000000000000007',$,'t',$,$,#3,$,$,.ELEMENT.,3.);",
+)
+
+
+async def test_a_file_that_breaks_the_schema_loads_and_what_it_broke_is_in_the_answer(
+    memgraph: Any, tmp_path: Path
+) -> None:
+    source = tmp_path / "broken.ifc"
+    source.write_bytes(exchange(*BROKEN))
+    backend = MemgraphBackend(memgraph, rich=True)
+    await import_file(backend, source, MODEL, include_geometry=True)
+    report = await backend.apply_constraints()
+    refused = {entry["constraint"] for entry in report["refused"]}
+    assert refused == {
+        "CREATE CONSTRAINT ON (n:IfcBuildingStorey) ASSERT n.Elevation IS TYPED FLOAT",  # 'high'
+        "CREATE CONSTRAINT ON (n:IfcRoot) ASSERT EXISTS (n.GlobalId)",  # the wall has none
+    }, report["refused"]
+    assert report["unique"] == 1 and report["trigger"] and report["typed"] == 1026 - 1
+    storey = f"{MODEL}:7"
+    named = await _refused(memgraph, "MATCH (n:Entity {id: $id}) SET n.Name = 1", id=storey)
+    assert "IS TYPED STRING" in (named or "")
+    duplicate = await _refused(
+        memgraph, "MATCH (n:Entity {id: $id}) SET n.GlobalId = '0000000000000000000002'", id=storey
+    )
+    assert "unique constraint" in (duplicate or "")
+    back = tmp_path / "back.ifc"
+    await export_file(backend, MODEL, back)
+    assert compare_files(source, back).identical, "the file that broke the schema comes back as it was"
+    elevation = await _refused(memgraph, "MATCH (n:Entity {id: $id}) SET n.Elevation = 'low'", id=storey)
+    assert elevation is None, "what the file broke has no constraint to hold it, and is left to the library's check"
+
+
+async def test_constraints_are_made_where_the_schemas_in_the_database_agree(memgraph: Any) -> None:
+    backend = MemgraphBackend(memgraph)
+    await import_file(backend, FIXTURES_DIR / "three_walls_gtin.ifc", "ifc2x3", include_geometry=True)
+    await import_file(backend, FIXTURES_DIR / "spatial.ifc", "ifc4", include_geometry=True)
+    report = await backend.apply_constraints()
+    assert report["schemas"] == ["IFC2X3", "IFC4"] and report["refused"] == [], report["refused"]
+    assert (report["typed"], report["exists"], report["disagreed"]) == (1273, 441, 106)
+    wall = await memgraph.run("MATCH (n:IfcWall {model_id: 'ifc2x3'}) RETURN n.id AS id LIMIT 1")
+    named = await _refused(memgraph, "MATCH (n:Entity {id: $id}) SET n.Name = 1", id=wall[0]["id"])
+    assert "IS TYPED STRING" in (named or "")
