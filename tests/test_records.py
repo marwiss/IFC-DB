@@ -40,3 +40,18 @@ def test_a_batch_ends_at_its_size(tmp_path: Path, monkeypatch) -> None:
     lines = [{"t": "n", "step": step, "labels": ["IfcWall"], "props": {}} for step in range(1, 6)]
     batches = list(read_records(_write(tmp_path / "r.jsonl", *lines)))
     assert [[entity.step for entity in batch.entities] for batch in batches] == [[1, 2], [3, 4], [5]]
+
+
+def test_rows_go_as_json_text_and_as_they_are_and_old_records_are_read_as_before(tmp_path: Path) -> None:
+    rows = [[1, 2, 3], [3, 2, 1]]
+    path = _write(
+        tmp_path / "r.jsonl",
+        {"t": "n", "step": 1, "labels": ["IfcTriangulatedFaceSet"], "props": {"CoordIndex": {"$rows": rows}}},
+        {"t": "n", "step": 2, "labels": ["IfcTriangulatedFaceSet"], "props": {"CoordIndex": "[[1, 2, 3], [3, 2, 1]]"}},
+    )
+    (batch,) = read_records(path)
+    marked, old = batch.entities
+    assert marked == NewEntity(
+        1, ("IfcTriangulatedFaceSet",), {"CoordIndex": "[[1, 2, 3], [3, 2, 1]]"}, {}, {"CoordIndex": rows}
+    )
+    assert old == NewEntity(2, ("IfcTriangulatedFaceSet",), {"CoordIndex": "[[1, 2, 3], [3, 2, 1]]"}, {})

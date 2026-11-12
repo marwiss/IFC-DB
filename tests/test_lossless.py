@@ -28,12 +28,14 @@ from ifc_db.exporter import block_lines, node_line, write_merged
 from ifc_db.lossless import (
     ALL_ARGUMENTS,
     POINTS,
+    ROWS,
     TAGGED,
     decode_block,
     decode_instance,
     encode_block,
     encode_instance,
 )
+from ifc_db.records import read_records
 from ifc_db.schema import Schema, relationship_type
 from ifc_db.writer import main as writer_main
 from ifc_db.writer import write_records
@@ -81,10 +83,16 @@ def as_the_graph_holds_them(records: list[dict[str, Any]], out: Path) -> Path:
 
 
 def _as_read(props: dict[str, Any]) -> dict[str, Any]:
-    """A list of points comes back from the graph as rows of numbers."""
-    return {
-        key: value[POINTS] if isinstance(value, dict) and POINTS in value else value for key, value in props.items()
-    }
+    """A list of points comes back from the graph as rows of numbers, and other rows as the JSON text Neo4j holds."""
+    return {key: _read(value) for key, value in props.items()}
+
+
+def _read(value: Any) -> Any:
+    if isinstance(value, dict) and POINTS in value:
+        return value[POINTS]
+    if isinstance(value, dict) and ROWS in value:
+        return json.dumps(value[ROWS])
+    return value
 
 
 def there_and_back(
@@ -347,10 +355,25 @@ def test_a_list_of_coordinates_is_a_list_of_points(statement: str, points: list[
         ),
     ],
 )
-def test_what_is_no_point_stays_json(statement: str, tmp_path: Path) -> None:
+def test_what_is_no_point_is_rows_or_tagged_json(statement: str, tmp_path: Path) -> None:
     data = exchange(statement, "#2=IFCCARTESIANPOINT((0.,0.,0.));")
     properties = node_of(records_of(data, tmp_path), 1)["props"]
-    assert isinstance(properties.get("CoordList", properties.get("WeightsData")), str)
+    value = properties.get("CoordList", properties.get("WeightsData"))
+    assert isinstance(value, str) or list(value) == [ROWS]
+    assert compare(data, there_and_back(data, tmp_path)).identical
+
+
+def test_other_rows_are_marked_and_go_to_the_graph_as_the_json_text_of_before(tmp_path: Path) -> None:
+    data = exchange(
+        "#1=IFCTRIANGULATEDFACESET(#2,$,$,((1,2,3),(3,2,1)),$);", "#2=IFCCARTESIANPOINTLIST3D(((0.,0.,0.)));"
+    )
+    records = records_of(data, tmp_path)
+    assert node_of(records, 1)["props"]["CoordIndex"] == {ROWS: [[1, 2, 3], [3, 2, 1]]}
+    path = tmp_path / "records.jsonl"
+    path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+    entity = next(entity for batch in read_records(path) for entity in batch.entities if entity.step == 1)
+    assert entity.props["CoordIndex"] == json.dumps([[1, 2, 3], [3, 2, 1]]) == "[[1, 2, 3], [3, 2, 1]]"
+    assert entity.rows == {"CoordIndex": [[1, 2, 3], [3, 2, 1]]}
     assert compare(data, there_and_back(data, tmp_path)).identical
 
 

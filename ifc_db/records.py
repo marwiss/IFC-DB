@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from ifc_db.lossless import POINTS
+from ifc_db.lossless import POINTS, ROWS
 from ifc_db.schema import relationship_type
 
 BATCH = 2_000
@@ -24,12 +24,14 @@ MAX_BATCH_BYTES = 16 * 1024 * 1024  # a coordinate list can be megabytes, and a 
 @dataclass(frozen=True)
 class NewEntity:
     """An instance as a node: the class and its supertypes as labels, its values, and those that are lists of points
-    apart, as rows of coordinates."""
+    apart, as rows of coordinates. ``rows`` has the other nested lists as they are, for a backend that holds nested
+    lists; ``props`` has each of them as JSON text, as Neo4j holds it."""
 
     step: int
     labels: tuple[str, ...]
     props: dict[str, Any]
     points: dict[str, list[list[float]]]
+    rows: dict[str, list[Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -77,9 +79,14 @@ def read_records(path: Path) -> Iterator[Batch]:
                 points = {
                     key: value[POINTS] for key, value in props.items() if isinstance(value, dict) and POINTS in value
                 }
-                if points:
-                    props = {key: value for key, value in props.items() if key not in points}
-                batch.entities.append(NewEntity(record["step"], tuple(record["labels"]), props, points))
+                rows = {key: value[ROWS] for key, value in props.items() if isinstance(value, dict) and ROWS in value}
+                if points or rows:
+                    props = {
+                        key: json.dumps(rows[key]) if key in rows else value
+                        for key, value in props.items()
+                        if key not in points
+                    }
+                batch.entities.append(NewEntity(record["step"], tuple(record["labels"]), props, points, rows))
             elif kind == "g":
                 batch.blocks.append(Block(record["first"], record["instances"], record["text"]))
             elif kind == "e":

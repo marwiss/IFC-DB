@@ -3,7 +3,8 @@
 
 A value goes where a query would look for it. A number, a string or an enumeration is a property named after its
 attribute, a flat list of them a list property, a list the schema gives rows of 2 or 3 REALs, such as a ``CoordList``, a
-list of points, and any other nested list JSON text, since Neo4j has no nested lists. A reference is a relationship
+list of points, and any other nested list is marked ``$rows``, which a database with nested lists may hold as it is and
+one without them, such as Neo4j, holds as JSON text. A reference is a relationship
 named after its attribute, and the relationship's ``position`` says where in the attribute it stands, ``[row, column]``
 in a nested list. A typed value such as ``IFCLABEL('x')`` is its value, with the keyword in ``<attribute>__type``. What
 the file leaves out (``$``, and ``*`` where the schema derives the attribute) is left out.
@@ -44,6 +45,7 @@ ALL_ARGUMENTS = "ifc_args"
 ARGUMENT_RELATIONSHIP = "ARGUMENT"
 NATIVE = "$native"  # marks a value JSON has no form for, such as a date or bytes, on its way out of the graph
 POINTS = "$points"  # marks rows of 2 or 3 REALs, by the schema, which the importer stores as a list of points
+ROWS = "$rows"  # marks any other nested list, which a backend holds as it is, or as JSON text where it has none
 _NEO4J_INTEGER = 2**63
 
 
@@ -139,12 +141,12 @@ def _natural(
         return None, [([row, column], item) for row, items in enumerate(value) for column, item in enumerate(items)]
     rows = [[_natural_atom(item, leaf) for item in row] for row in value]
     marked = as_points(rows, points)
-    return (marked if marked is not None else json.dumps(rows)), []
+    return (marked if marked is not None else {ROWS: rows}), []
 
 
 def as_points(rows: list[Any], size: int) -> dict[str, list[list[float]]] | None:
     """Rows of ``size`` REALs, 2 or 3, as the importer stores them: a list of points, which both databases have. Any
-    other list of lists is None here, and stays JSON text, since Neo4j has no nested lists."""
+    other list of lists is None here."""
     if size not in (2, 3) or not rows or not all(isinstance(row, list) and len(row) == size for row in rows):
         return None
     if not all(type(item) is float for row in rows for item in row):
@@ -173,6 +175,8 @@ def _from_natural(prop: Any, references: Sequence[tuple[Any, int]], kinds: tuple
         return _atom_of(prop, leaf)
     if isinstance(prop, dict) and POINTS in prop:
         prop = prop[POINTS]
+    elif isinstance(prop, dict) and ROWS in prop:
+        prop = json.dumps(prop[ROWS])  # read back as the JSON text a database without nested lists holds
     if isinstance(prop, list) and len(kinds) == 2:  # points, as the graph gives them back
         return [[_atom_of(item, leaf) for item in row] for row in prop]
     if isinstance(prop, list):
