@@ -22,6 +22,10 @@ ifcopenshell = [
 ]
 # The official driver, for ifc_db.graph.Neo4jGraph; it speaks to Neo4j and to Memgraph.
 neo4j = ["neo4j>=5.26"]
+# psycopg 3 (LGPL-3.0), for ifc_db.backends.postgresql: COPY, and libpq in its binary wheel (ADR 0026).
+postgresql = [
+    "psycopg[binary]>=3.2",
+]
 
 [project.urls]
 Source = "https://github.com/marwiss/IFC-DB"
