@@ -633,7 +633,8 @@ def compare_files(first: Path, second: Path, *, geometry: bool = False) -> Compa
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Exit 0 for the same model, 1 for not the same or not shown, 2 for no file, with the answer as JSON on stdout."""
+    """Exit 0 for the same model, 1 for not the same or not shown, with the answer as JSON on stdout; 2 for no file or
+    an IfcOpenShell that cannot load, with the error as JSON on stderr."""
     parser = argparse.ArgumentParser(prog="ifc-db-equivalence")
     parser.add_argument("first", type=Path)
     parser.add_argument("second", type=Path)
@@ -644,7 +645,7 @@ def main(argv: list[str] | None = None) -> int:
         limit_memory(args.memory_mb)
     try:
         comparison = compare_files(args.first, args.second, geometry=args.geometry)
-    except OSError as exc:
+    except (OSError, ImportError) as exc:  # ImportError: installed, but its libraries do not load, as under a low limit
         sys.stderr.write(json.dumps({"error": f"{type(exc).__name__}: {exc}"}) + "\n")
         return 2
     sys.stdout.write(json.dumps(comparison.to_dict(), indent=2) + "\n")

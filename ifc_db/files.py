@@ -103,8 +103,9 @@ def _out_of_memory(returncode: int, texts: list[str], limited: bool) -> str | No
 
 async def run_worker(command: list[str], what: str, seconds: float, *, answers: tuple[int, ...] = (0,)) -> str:
     """Run a worker with a time limit, in :func:`worker_environment`. Returns what it wrote to stdout. An exit code in
-    ``answers`` is an answer, and any other a failure, as is running out of memory. The memory limit is the command's
-    ``--memory-mb``, which the worker applies, and the geometry's threads are its ``--threads``."""
+    ``answers`` with something on stdout is an answer, whatever stderr says; any other code is a failure, as is running
+    out of memory. The memory limit is the command's ``--memory-mb``, which the worker applies, and the geometry's
+    threads are its ``--threads``."""
     environment = worker_environment(max(1, _option(command, "--threads")))
     process = await asyncio.create_subprocess_exec(
         *command, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, env=environment
@@ -121,7 +122,8 @@ async def run_worker(command: list[str], what: str, seconds: float, *, answers: 
     with contextlib.suppress(ValueError, AttributeError):
         detail = str(json.loads(detail).get("error", detail))
     memory_mb = _option(command, "--memory-mb") if _RLIMIT else 0
-    if returncode and (cause := _out_of_memory(returncode, [*lines, detail], memory_mb > 0)):
+    answered = returncode in answers and stdout.strip()  # a warning on stderr, as OpenBLAS gives, does not undo it
+    if returncode and not answered and (cause := _out_of_memory(returncode, [*lines, detail], memory_mb > 0)):
         limit = f" under its limit of {memory_mb} MB" if memory_mb > 0 else ""
         raise ConversionFailed(f"{what} ran out of memory{limit} ({cause})")
     if returncode not in answers:

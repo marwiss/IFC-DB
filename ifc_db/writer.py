@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         limit_memory(args.memory_mb)
     try:
         write_records(args.records, args.out)
-    except (StepError, ValueError, KeyError, StopIteration, OSError) as exc:
+    except (StepError, ValueError, KeyError, StopIteration, OSError, ImportError) as exc:
         sys.stderr.write(json.dumps({"error": f"{type(exc).__name__}: {str(exc)[:500]}"}) + "\n")
         return 3
     return 0

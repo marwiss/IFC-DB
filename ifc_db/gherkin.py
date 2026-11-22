@@ -153,7 +153,8 @@ def report_of(path: Path, env: Path, timeout: float) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Exit 0 for a file with no issues, 1 for one with, 2 when the rules could not be run. The answer is JSON on stdout."""
+    """Exit 0 for a file with no issues, 1 for one with, 2 when the rules could not be run, also when IfcOpenShell's
+    libraries do not load. The answer is JSON on stdout, and an error JSON on stderr."""
     parser = argparse.ArgumentParser(prog="ifc-db-gherkin")
     parser.add_argument("file", type=Path)
     parser.add_argument("--env", type=Path, required=True, help="the folder gherkin_install made")
@@ -166,6 +167,9 @@ def main(argv: list[str] | None = None) -> int:
         report = report_of(args.file, args.env, args.timeout_seconds)
     except CannotRun as exc:
         sys.stderr.write(json.dumps({"error": str(exc)}) + "\n")
+        return 2
+    except ImportError as exc:  # installed, but its libraries do not load, as under a memory limit too low for them
+        sys.stderr.write(json.dumps({"error": f"ImportError: {str(exc)[:500]}"}) + "\n")
         return 2
     sys.stdout.write(json.dumps(report) + "\n")
     sys.stdout.flush()

@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -35,6 +37,11 @@ elif how == "traceback":
 elif how == "import":
     sys.stderr.write(json.dumps({"error": "ImportError: libfoo.so: failed to map segment from shared object"}) + "\\n")
     sys.exit(4)
+elif how == "answer-with-warning":
+    print(json.dumps({"problems": 1}))
+    sys.stderr.write("OpenBLAS WARNING - could not determine the L2 cache size on this system, assuming 256k\\n")
+    sys.stderr.write("MemoryError was caught and is in the answer\\n")
+    sys.exit(2)
 elif how == "other":
     sys.stderr.write(json.dumps({"error": "the file is cut short"}) + "\\n")
     sys.exit(3)
@@ -83,6 +90,12 @@ async def test_an_exit_code_that_is_an_answer_is_none_when_memory_ran_out(fake: 
     for how in ("openblas", "traceback"):
         with pytest.raises(ConversionFailed, match="ran out of memory under its limit of 256 MB"):
             await run_worker([*fake, how, "--memory-mb", "256"], "the IDS check", 60, answers=(0, 1))
+
+
+async def test_an_answer_on_stdout_stands_whatever_stderr_says(fake: list[str]) -> None:
+    command = [*fake, "answer-with-warning", "--memory-mb", "512"]
+    answer = await run_worker(command, "preparing the model", 60, answers=(0, 1, 2))
+    assert json.loads(answer) == {"problems": 1}
 
 
 async def test_without_a_limit_only_a_memory_error_is_running_out_of_memory(fake: list[str]) -> None:
@@ -149,3 +162,27 @@ async def test_a_memory_limit_too_low_for_the_conversion_says_so(tmp_path: Path)
     pytest.importorskip("ifcopenshell", reason="the ifc-db extra is not installed")
     with pytest.raises(ConversionFailed, match=r"^the conversion ran out of memory under its limit of 128 MB \("):
         await convert_file(MODEL, tmp_path / "records.jsonl", limits=Limits(memory_mb=128))
+
+
+@pytest.mark.parametrize(
+    ("module", "function", "argv", "code"),
+    [
+        ("equivalence", "compare_files", ["a.ifc", "b.ifc"], 2),
+        ("writer", "write_records", ["records.jsonl", "out.ifc"], 3),
+        ("gherkin", "report_of", ["a.ifc", "--env", "env"], 2),
+    ],
+)
+def test_a_worker_whose_ifcopenshell_does_not_load_says_so_on_stderr(
+    module: str, function: str, argv: list[str], code: int, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    # Installed, but its libraries do not load, as under a memory limit too low for them: not an answer of 0 or 1.
+    worker = importlib.import_module(f"ifc_db.{module}")
+
+    def unloadable(*_args: Any, **_kwargs: Any) -> Any:
+        raise ImportError("libIfcGeom.so: failed to map segment from shared object")
+
+    monkeypatch.setattr(worker, function, unloadable)
+    assert worker.main(argv) == code
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert json.loads(err)["error"].startswith("ImportError: libIfcGeom.so")
