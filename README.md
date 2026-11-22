@@ -37,6 +37,7 @@ rules and IDS.
   [a building into another project](#a-building-into-another-project),
   [Neo4j and Memgraph](#neo4j-and-memgraph),
   [Grafeo](#grafeo-experimental),
+  [PostgreSQL](#postgresql-experimental),
   [IFC5](#ifc5-experimental)
 - [Measurements](#measurements)
 - [Reference](#reference): the functions and the command lines
@@ -98,6 +99,8 @@ browser, and never install it themselves.
 | Cypher | The question language of Neo4j and Memgraph |
 | Grafeo | A graph database written in Rust, which IFC-DB can keep a model in too |
 | GQL | The standard question language for graph databases, ISO/IEC 39075, close to Cypher; Grafeo takes it |
+| PostgreSQL | A relational database, which keeps its data in tables; IFC-DB can keep a model in it too |
+| SQL | The question language of relational databases such as PostgreSQL |
 | IFC5 | The next version of IFC, still a draft, written as JSON |
 
 ## How Dataregium and Dataspatium use it
@@ -882,6 +885,39 @@ gives the same records as Neo4j and an identical file.
 - `ensure_schema()` on the backend makes the unique keys and the indexes. There
   is no graph type, since a graph type that names a node type takes that type's
   rules out of the default graph.
+
+## PostgreSQL (experimental)
+
+**In short:** a model can also be kept in PostgreSQL and comes back from it as the
+same file. So far that is reading a model in, its record, writing it out and
+taking it away; the named queries, the paths, a merge and the boxes do not work
+on PostgreSQL yet, and the tables do not yet follow the IFC schema.
+
+**In detail:**
+
+`PostgresBackend(conninfo, schema="ifc_db")` from `ifc_db.backends.postgresql`
+speaks SQL to PostgreSQL through psycopg 3, which comes with the extra
+`postgresql`. It goes where a graph goes in `import_records`, `export_records`,
+`model_facts`, `models` and `delete_model`, and `ensure_schema()` on the backend
+makes its tables. On PostgreSQL 18.6 every test file, in each of the three forms,
+gives the same records as Neo4j and an identical file.
+
+- A model is rows in four tables, in a schema of their own: `model` holds the
+  record, `entity` an instance by its model and STEP id, with its labels and
+  properties, `reference` a reference with its position, and `block` the blocks.
+- The properties and the record are `json`, which keeps the text it is given, so
+  every value comes back exactly: `jsonb` would make -0.0 into 0. Rows of points
+  are lists of numbers, as an export gives them from Neo4j too.
+- Foreign keys tie a reference to instances of its model and a block to its
+  record, and an instance is there once, so PostgreSQL refuses a load that breaks
+  them.
+- Every value goes as a parameter, and every name of a table or a column as a
+  quoted identifier.
+- The driver's connection runs in a thread, one transaction at a time: psycopg's
+  async connection does not take the event loop Windows has by default, which the
+  workers' processes need there.
+- Typed tables for the classes of the schema, with views, are to come, and the
+  named queries will be SQL over those views.
 
 ## IFC5 (experimental)
 
