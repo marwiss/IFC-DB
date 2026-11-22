@@ -60,9 +60,13 @@ def run_rules(env: Path, path: Path, report: Path, timeout: float) -> None:
 
 
 def _clean_environment() -> dict[str, str]:
-    """The rules see neither the server's settings nor its secrets."""
+    """The rules see neither the server's settings nor its secrets. OpenBLAS keeps to one thread and malloc to two
+    arenas, as in ``files.worker_environment``, since behave inherits this process's memory limit."""
     keep = ("PATH", "SYSTEMROOT", "TEMP", "TMP", "TMPDIR", "HOME", "LANG", "LC_ALL")
-    return {key: value for key, value in os.environ.items() if key in keep}
+    environment = {key: value for key, value in os.environ.items() if key in keep}
+    environment["OPENBLAS_NUM_THREADS"] = os.environ.get("OPENBLAS_NUM_THREADS", "1")
+    environment["MALLOC_ARENA_MAX"] = os.environ.get("MALLOC_ARENA_MAX", "2")
+    return environment
 
 
 def _decoded(element: dict[str, Any], key: str) -> list[Any]:
@@ -106,7 +110,7 @@ def global_ids(path: Path, step_ids: set[int]) -> dict[int, str]:
     try:
         step = StepFile(path.read_bytes())
         schema = Schema(step.schema)
-    except (OSError, StepError):
+    except (OSError, StepError, ImportError):  # the outcomes stand without GlobalIds if IfcOpenShell does not load
         return {}
     found: dict[int, str] = {}
     for step_id in step_ids:

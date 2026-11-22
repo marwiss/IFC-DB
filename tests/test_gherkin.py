@@ -187,6 +187,25 @@ def test_the_rules_see_none_of_the_callers_settings(monkeypatch: pytest.MonkeyPa
     assert "APP_SECRET_KEY" not in environment and "NEO4J_PASSWORD" not in environment
 
 
+def test_the_rules_keep_openblas_to_one_thread_and_malloc_to_two_arenas(monkeypatch: pytest.MonkeyPatch) -> None:
+    # behave loads IfcOpenShell, numpy and shapely under the memory limit it inherits.
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
+    monkeypatch.setenv("MALLOC_ARENA_MAX", "4")
+    environment = gherkin._clean_environment()
+    assert environment["OPENBLAS_NUM_THREADS"] == "1" and environment["MALLOC_ARENA_MAX"] == "4"
+
+
+def test_the_outcomes_stand_when_ifcopenshell_does_not_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    # As under a memory limit too low for its libraries: the outcomes are kept, without GlobalIds.
+    from ifc_db import schema
+
+    def unloadable(*_args: Any) -> Any:
+        raise ImportError("libIfcGeom.so: failed to map segment from shared object")
+
+    monkeypatch.setattr(schema, "Schema", unloadable)
+    assert gherkin.global_ids(MODEL, {242}) == {}
+
+
 def test_the_global_id_of_a_rooted_instance_is_read_from_the_file() -> None:
     pytest.importorskip("ifcopenshell", reason="the ifc-db extra is not installed")
     names = gherkin.global_ids(MODEL, {242, 32, 999_999})
