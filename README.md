@@ -686,6 +686,11 @@ and gets rows back, without writing Cypher and without knowing the graph's form.
   name.
 - **The list.** `catalogue()` gives the queries as plain data, each with its
   name, description, parameters and columns, for a server to show.
+- **In each database.** `run_query` and `property_values` take a graph or a
+  backend. The catalogue is Cypher, which Neo4j and Memgraph run as it is, and
+  a program can add a query of its own to `QUERIES`. Grafeo has a text of its
+  own for each of the library's queries, in GQL, and none for an added one:
+  `backend.has_query(query)` says so, and asking it raises `UnknownQuery`.
 - **One property for many parts.** `property_values(graph, model_id, pset=…,
   property=…, global_ids=[…])` looks a property up for up to 1,000 GlobalIds. It
   gives a row for each one the model has, with the value and its IFC type, or

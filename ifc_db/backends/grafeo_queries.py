@@ -64,13 +64,15 @@ RETURN sp.GlobalId AS global_id, sp.Name AS name, sp.LongName AS long_name, s.Na
        net[0] AS net_floor_area, gross[0] AS gross_floor_area
 ORDER BY storey, name, global_id
 """,
+    # GQL sums nothing to null and Cypher to 0, so a storey without spaces gets 0 here as it does there.
     "areas": """
 MATCH (s:IfcBuildingStorey {model_id: m.id})
 OPTIONAL MATCH (s)<-[:RELATING_OBJECT]-(:IfcRelAggregates)-[:RELATED_OBJECTS]->(sp:IfcSpace)
 OPTIONAL MATCH (sp)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByProperties)-[:RELATING_PROPERTY_DEFINITION]
       ->(:IfcElementQuantity)-[:QUANTITIES]->(q:IfcQuantityArea {Name: 'NetFloorArea'})
 RETURN s.Name AS storey, s.Elevation AS elevation, s.elevation_m AS elevation_m,
-       s.elevation_source AS elevation_source, count(DISTINCT sp) AS spaces, sum(q.AreaValue) AS net_floor_area
+       s.elevation_source AS elevation_source, count(DISTINCT sp) AS spaces,
+       coalesce(sum(q.AreaValue), 0) AS net_floor_area
 ORDER BY elevation_m, storey
 """,
     "materials": """
