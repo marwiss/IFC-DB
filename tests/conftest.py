@@ -3,6 +3,7 @@
 
 Neo4j always; Memgraph too when ``IFC_DB_TEST_MEMGRAPH=1``. One container per test session, emptied before each test.
 Grafeo has fixtures of its own, a server for each module of tests when ``IFC_DB_TEST_GRAFEO=1``, and skips otherwise.
+So has PostgreSQL, with ``IFC_DB_TEST_POSTGRES=1``.
 """
 
 from __future__ import annotations
@@ -26,9 +27,15 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 NEO4J_IMAGE = "neo4j:5.26.32-community"
 MEMGRAPH_IMAGE = "memgraph/memgraph:3.14.0"
 NEO4J_PASSWORD = "integration-test-password"
+CONTAINER_MEMORY = "1536m"  # a share of a machine that other projects use too; the largest fixture needs far less
+STARTUP_SECONDS = 420  # Neo4j has taken over 100 s to start on a busy machine
 GRAFEO_IMAGE = (  # pinned by its digest, for Grafeo is before 1.0
     "grafeo/grafeo-server:0.6.2-full@sha256:e1bcdac60c1c9517cf9e2388eb492495b0efcb6228aad8fb88c56bb9d8f28a1f"
 )
+POSTGRES_IMAGE = (  # pinned by its digest: the newest PostgreSQL 18 that was more than a week old on 2026-11-12
+    "postgres:18.6-bookworm@sha256:f1ea2a1a4fb7b68d4836be1fdcb8a6466a89b072158bf9d97663600538c294c5"
+)
+POSTGRES_PASSWORD = "integration-test-password"
 
 
 @dataclass(frozen=True)
@@ -51,19 +58,21 @@ def database(dialect: str, name: str | None = None) -> Iterator[Target]:
 
     if dialect == "neo4j":
         container = (
-            DockerContainer(NEO4J_IMAGE)
+            DockerContainer(NEO4J_IMAGE, mem_limit=CONTAINER_MEMORY)
             .with_env("NEO4J_AUTH", f"neo4j/{NEO4J_PASSWORD}")
             .with_env("NEO4J_server_memory_heap_max__size", "512m")
             .with_env("NEO4J_server_memory_pagecache_size", "128m")
             .with_exposed_ports(7687)
-            .waiting_for(LogMessageWaitStrategy(re.compile(r"Started\.")).with_startup_timeout(120))
+            .waiting_for(LogMessageWaitStrategy(re.compile(r"Started\.")).with_startup_timeout(STARTUP_SECONDS))
         )
         auth: tuple[str, str] | None = ("neo4j", NEO4J_PASSWORD)
     else:
         container = (
-            DockerContainer(MEMGRAPH_IMAGE)
+            DockerContainer(MEMGRAPH_IMAGE, mem_limit=CONTAINER_MEMORY)
             .with_exposed_ports(7687)
-            .waiting_for(LogMessageWaitStrategy(re.compile(r"You are running Memgraph")).with_startup_timeout(120))
+            .waiting_for(
+                LogMessageWaitStrategy(re.compile(r"You are running Memgraph")).with_startup_timeout(STARTUP_SECONDS)
+            )
         )
         auth = ("", "")  # Memgraph takes empty credentials; no auth at all is refused
     if name is not None:
@@ -124,10 +133,10 @@ def grafeo_server(name: str, env: Mapping[str, str], certificates: Path | None =
     from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
     container = (
-        DockerContainer(GRAFEO_IMAGE, nano_cpus=2_000_000_000, mem_limit="4g")
+        DockerContainer(GRAFEO_IMAGE, nano_cpus=2_000_000_000, mem_limit=CONTAINER_MEMORY)
         .with_name(f"ifclpg-grafeo-{name}-{os.getpid()}")
         .with_exposed_ports(7474)
-        .waiting_for(LogMessageWaitStrategy(re.compile(r"Grafeo Server ready")).with_startup_timeout(120))
+        .waiting_for(LogMessageWaitStrategy(re.compile(r"Grafeo Server ready")).with_startup_timeout(STARTUP_SECONDS))
     )
     for key, value in env.items():
         container = container.with_env(key, value)
@@ -166,5 +175,49 @@ async def grafeo(grafeo_url: str) -> AsyncIterator[object]:
 
     async with GrafeoBackend(grafeo_url) as backend:
         await backend.run("MATCH (n) DETACH DELETE n")
+        await backend.ensure_schema()
+        yield backend
+
+
+def needs_postgres() -> None:
+    if os.environ.get("IFC_DB_TEST_POSTGRES") != "1":
+        pytest.skip("PostgreSQL is tried with IFC_DB_TEST_POSTGRES=1")
+
+
+@pytest.fixture(scope="module")
+def postgres_conninfo() -> Iterator[str]:
+    """A PostgreSQL server for a module of tests, on two cores and a gigabyte, named as this project's. Yields its
+    ``conninfo`` once it answers."""
+    needs_postgres()
+    import psycopg
+    from testcontainers.core.container import DockerContainer
+
+    container = (
+        DockerContainer(POSTGRES_IMAGE, nano_cpus=2_000_000_000, mem_limit="1g")
+        .with_name(f"ifclpg-postgres-{os.getpid()}")
+        .with_env("POSTGRES_PASSWORD", POSTGRES_PASSWORD)
+        .with_exposed_ports(5432)
+    )
+    with container:
+        host, port = container.get_container_host_ip(), container.get_exposed_port(5432)
+        conninfo = f"host={host} port={port} user=postgres password={POSTGRES_PASSWORD} dbname=postgres"
+        for wait in range(120, -1, -1):  # the server starts once for its setup, and then for good
+            try:
+                psycopg.connect(conninfo, connect_timeout=3).close()
+                break
+            except psycopg.OperationalError:
+                if not wait:
+                    raise
+                time.sleep(0.5)
+        yield conninfo
+
+
+@pytest.fixture
+async def postgres(postgres_conninfo: str) -> AsyncIterator[object]:
+    """PostgreSQL's backend on empty tables."""
+    from ifc_db.backends.postgresql import PostgresBackend
+
+    async with PostgresBackend(postgres_conninfo) as backend:
+        await backend.run("DROP SCHEMA IF EXISTS ifc_db CASCADE")
         await backend.ensure_schema()
         yield backend
