@@ -916,6 +916,9 @@ gives the same records as Neo4j and an identical file.
 - The driver's connection runs in a thread, one transaction at a time: psycopg's
   async connection does not take the event loop Windows has by default, which the
   workers' processes need there.
+- For a server in a container on Windows, give `host=127.0.0.1` rather than
+  `localhost`: libpq tries `::1` first, and through Podman that can wait about two
+  minutes before it tries the next address.
 - Typed tables for the classes of the schema, with views, are to come, and the
   named queries will be SQL over those views.
 

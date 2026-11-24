@@ -200,6 +200,8 @@ def postgres_conninfo() -> Iterator[str]:
     )
     with container:
         host, port = container.get_container_host_ip(), container.get_exposed_port(5432)
+        # libpq tries ::1 first for localhost, and on Windows with Podman that waits two minutes before 127.0.0.1.
+        host = "127.0.0.1" if host == "localhost" else host
         conninfo = f"host={host} port={port} user=postgres password={POSTGRES_PASSWORD} dbname=postgres"
         for wait in range(120, -1, -1):  # the server starts once for its setup, and then for good
             try:
