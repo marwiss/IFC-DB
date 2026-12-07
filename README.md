@@ -660,7 +660,7 @@ and gets rows back, without writing Cypher and without knowing the graph's form.
 
 **In detail:**
 
-`ifc_db.queries` holds nine named queries on a model:
+`ifc_db.queries` holds ten named queries on a model:
 
 | Name | Answers | Parameters |
 |---|---|---|
@@ -672,6 +672,7 @@ and gets rows back, without writing Cypher and without knowing the graph's form.
 | `areas` | The net floor area of each storey's spaces, added up, with the storey's height | |
 | `materials` | The materials of each element: its own, or those of its layers, list or constituents | `class`, optional |
 | `property` | The value of one property of a property set on every object that has it, with the value's IFC type | `pset`, `property`, and `class`, optional |
+| `element-properties` | Every property of one object, from its own property sets and from its type's, each with its set, value, IFC type and source, `occurrence` or `type` | `global_id` |
 | `site` | Where the model stands: each site's latitude, longitude and elevation as IFC has them, the latitude and longitude in decimal degrees, and the map projection with its eastings, northings, height, rotation and scale | |
 
 - **Asking.** `run_query(graph, model_id, name, parameters)` gives `{"name",
@@ -694,6 +695,11 @@ and gets rows back, without writing Cypher and without knowing the graph's form.
   a program can add a query of its own to `QUERIES`. Grafeo has a text of its
   own for each of the library's queries, in GQL, and none for an added one:
   `backend.has_query(query)` says so, and asking it raises `UnknownQuery`.
+- **Every property of one part.** `element-properties` gives a row for each
+  property in the sets of an object and of its type, the object's first, then
+  by set and in the order of the set. An enumerated value or a list value is
+  a list, with the type its items share or else the type of each. A bounded,
+  table, reference or complex property has a row with neither value nor type.
 - **One property for many parts.** `property_values(graph, model_id, pset=…,
   property=…, global_ids=[…])` looks a property up for up to 1,000 GlobalIds. It
   gives a row for each one the model has, with the value and its IFC type, or

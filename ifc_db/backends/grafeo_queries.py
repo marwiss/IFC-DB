@@ -101,6 +101,32 @@ RETURN e.GlobalId AS global_id, e.ifc_class AS class, e.Name AS name, v.NominalV
        v.NominalValue__type AS type
 ORDER BY name, global_id
 """,
+    "element-properties": """
+MATCH (e:IfcObject {model_id: m.id})
+WHERE e.GlobalId = $global_id
+OPTIONAL MATCH (e)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByProperties)-[:RELATING_PROPERTY_DEFINITION]
+      ->(own:IfcPropertySet)
+RETURN e, collect_list(DISTINCT own) AS owns
+NEXT
+OPTIONAL MATCH (e)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByType)-[:RELATING_TYPE]->(:IfcTypeObject)
+      -[:HAS_PROPERTY_SETS]->(typed:IfcPropertySet)
+RETURN owns, collect_list(DISTINCT typed) AS typeds
+NEXT
+FOR i IN range(0, size(owns) + size(typeds) - 1)
+RETURN CASE WHEN i < size(owns) THEN owns[i] ELSE typeds[i - size(owns)] END AS s,
+       CASE WHEN i < size(owns) THEN 'occurrence' ELSE 'type' END AS source
+NEXT
+MATCH (s)-[h:HAS_PROPERTIES]->(p:IfcProperty)
+RETURN s.Name AS pset, p.Name AS property,
+       CASE p.ifc_class WHEN 'IfcPropertySingleValue' THEN p.NominalValue
+            WHEN 'IfcPropertyEnumeratedValue' THEN p.EnumerationValues
+            WHEN 'IfcPropertyListValue' THEN p.ListValues END AS value,
+       CASE p.ifc_class WHEN 'IfcPropertySingleValue' THEN p.NominalValue__type
+            WHEN 'IfcPropertyEnumeratedValue' THEN p.EnumerationValues__type
+            WHEN 'IfcPropertyListValue' THEN p.ListValues__type END AS type,
+       source
+ORDER BY source, pset, s.step_id, h.position
+""",
     "site": """
 MATCH (s:IfcSite {model_id: m.id})
 OPTIONAL MATCH (c:IfcMapConversion {model_id: m.id})-[:TARGET_CRS]->(crs)

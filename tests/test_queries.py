@@ -130,6 +130,38 @@ async def test_an_answer_has_its_rows_in_the_order_of_the_columns() -> None:
     assert not (await run_query(graph, "m", "element-classes"))["truncated"]
 
 
+async def test_a_property_in_tagged_json_is_read_as_json_has_it() -> None:
+    graph = Asked(
+        [
+            {"pset": "P", "property": "A", "value": "EI 60", "type": "IFCLABEL", "source": "occurrence"},
+            {
+                "pset": "P",
+                "property": "B",
+                "value": '[{"t": "IFCLABEL", "v": ["NEW"]}, {"t": "IFCLABEL", "v": ["OLD"]}]',
+                "type": "$json",
+                "source": "occurrence",
+            },
+            {
+                "pset": "P",
+                "property": "C",
+                "value": '[{"t": "IFCLENGTHMEASURE", "v": [0.5]}, {"t": "IFCBOOLEAN", "v": [{"e": "T"}]}]',
+                "type": "$json",
+                "source": "type",
+            },
+            {"pset": "P", "property": "D", "value": '{"t": "IFCINTEGER", "v": [{"d": 7}]}', "type": "$json"},
+            {"pset": "P", "property": "E", "value": None, "type": None, "source": "type"},
+        ]
+    )
+    rows = (await run_query(graph, "m", "element-properties", {"global_id": WALL}))["rows"]
+    assert rows == [
+        ["P", "A", "EI 60", "IFCLABEL", "occurrence"],
+        ["P", "B", ["NEW", "OLD"], "IFCLABEL", "occurrence"],
+        ["P", "C", [0.5, True], ["IFCLENGTHMEASURE", "IFCBOOLEAN"], "type"],
+        ["P", "D", None, "IFCINTEGER", None],
+        ["P", "E", None, None, "type"],
+    ], "a list of one type has that type, a mixed one the type of each, and a reference is no value"
+
+
 async def test_nothing_is_asked_when_the_name_or_the_parameters_are_wrong() -> None:
     graph = Asked([])
     with pytest.raises(UnknownQuery):

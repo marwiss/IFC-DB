@@ -19,13 +19,15 @@ it has (:meth:`~ifc_db.backends.base.Backend.has_query`); a query it has no text
 from __future__ import annotations
 
 import base64
+import json
 import math
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from ifc_db.graph import WHOLE, Graph
+from ifc_db.lossless import TAGGED
 
 if TYPE_CHECKING:
     from ifc_db.backends.base import Backend
@@ -85,6 +87,7 @@ class NamedQuery:
     columns: tuple[str, ...]
     body: str
     parameters: tuple[Parameter, ...] = field(default=())
+    shape: Callable[[dict[str, Any]], dict[str, Any]] | None = None  # what is done to each row before it is given
 
     @property
     def cypher(self) -> str:
@@ -111,6 +114,33 @@ class NamedQuery:
 
 
 _OF_CLASS = Parameter("class", "Only elements of this IFC class or its subclasses, such as IfcWall", kind="class")
+
+
+def _plain(tagged: Any) -> tuple[Any, Any]:
+    """A value in the graph's tagged JSON as JSON has it, with its IFC type: a list is a list of values, with the type
+    its items share or else the type of each. A reference, or what JSON cannot hold, is None."""
+    if isinstance(tagged, list):
+        items = [_plain(item) for item in tagged]
+        types = [kind for _, kind in items]
+        first = types[0] if types else None
+        return [value for value, _ in items], first if all(kind == first for kind in types) else types
+    if isinstance(tagged, dict):
+        if "t" in tagged:
+            inner = tagged["v"]
+            return _plain(inner[0] if len(inner) == 1 else inner)[0], tagged["t"]
+        if "e" in tagged:
+            return {"T": True, "F": False}.get(tagged["e"], tagged["e"]), None
+        return tagged.get("b"), None
+    return tagged, None
+
+
+def _property_value(row: dict[str, Any]) -> dict[str, Any]:
+    """A property's value as JSON has it: tagged JSON, such as a list of typed values, is read."""
+    if row.get("type") == TAGGED and isinstance(row.get("value"), str):
+        row = {**row}
+        row["value"], row["type"] = _plain(json.loads(row["value"]))
+    return row
+
 
 QUERIES: dict[str, NamedQuery] = {
     query.name: query
@@ -244,6 +274,39 @@ QUERIES: dict[str, NamedQuery] = {
                 Parameter("property", "The property, such as FireRating", True),
                 _OF_CLASS,
             ),
+        ),
+        NamedQuery(
+            "element-properties",
+            "Every property of one object by its GlobalId, from its own property sets and from those of its type: the "
+            "set, the property, its value and the value's IFC type, and 'occurrence' or 'type' for where it comes "
+            "from. An enumerated value and a list value are lists; a property of another kind has neither value nor "
+            "type.",
+            ("pset", "property", "value", "type", "source"),
+            """
+            MATCH (e:IfcObject {model_id: m.id})
+            WHERE e.GlobalId = $global_id
+            OPTIONAL MATCH (e)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByProperties)-[:RELATING_PROPERTY_DEFINITION]
+                  ->(own:IfcPropertySet)
+            WITH e, collect(DISTINCT own) AS owns
+            OPTIONAL MATCH (e)<-[:RELATED_OBJECTS]-(:IfcRelDefinesByType)-[:RELATING_TYPE]->(:IfcTypeObject)
+                  -[:HAS_PROPERTY_SETS]->(typed:IfcPropertySet)
+            WITH owns, collect(DISTINCT typed) AS typeds
+            UNWIND range(0, size(owns) + size(typeds) - 1) AS i
+            WITH CASE WHEN i < size(owns) THEN owns[i] ELSE typeds[i - size(owns)] END AS s,
+                 CASE WHEN i < size(owns) THEN 'occurrence' ELSE 'type' END AS source
+            MATCH (s)-[h:HAS_PROPERTIES]->(p:IfcProperty)
+            RETURN s.Name AS pset, p.Name AS property,
+                   CASE p.ifc_class WHEN 'IfcPropertySingleValue' THEN p.NominalValue
+                        WHEN 'IfcPropertyEnumeratedValue' THEN p.EnumerationValues
+                        WHEN 'IfcPropertyListValue' THEN p.ListValues END AS value,
+                   CASE p.ifc_class WHEN 'IfcPropertySingleValue' THEN p.NominalValue__type
+                        WHEN 'IfcPropertyEnumeratedValue' THEN p.EnumerationValues__type
+                        WHEN 'IfcPropertyListValue' THEN p.ListValues__type END AS type,
+                   source
+            ORDER BY source, pset, s.step_id, h.position
+            """,
+            (Parameter("global_id", "The GlobalId of an object, such as a wall", True, "global_id"),),
+            _property_value,
         ),
         NamedQuery(
             "site",
@@ -385,6 +448,8 @@ async def run_query(
     values = query.bind(parameters or {})
     params = {**values, "model_id": model_id, "row_limit": max_rows + 1}
     found = await _read(graph, query, params, timeout_seconds)
+    if query.shape is not None:
+        found = [query.shape(row) for row in found]
     rows = [[json_value(row.get(column)) for column in query.columns] for row in found[:max_rows]]
     return {"name": query.name, "columns": list(query.columns), "rows": rows, "truncated": len(found) > max_rows}
 

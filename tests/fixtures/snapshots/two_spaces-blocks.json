@@ -502,6 +502,174 @@
    "rows": [],
    "truncated": false
   },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000RW8\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000TRt\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000VNc\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000XJL\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000ZF4\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000bAp\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000d6Y\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000f2H\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000g_0\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000ivl\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000krU\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000mnD\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0000000000000000000oiy\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"1000000000000000000RW8\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
   "[\"elements\", {\"class\": \"IfcProduct\"}]": {
    "columns": [
     "global_id",

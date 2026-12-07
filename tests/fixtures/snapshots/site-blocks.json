@@ -241,6 +241,42 @@
    "rows": [],
    "truncated": false
   },
+  "[\"element-properties\", {\"global_id\": \"0Site00000000000000001\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Site00000000000000002\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Site00000000000000003\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
   "[\"elements\", {\"class\": \"IfcProduct\"}]": {
    "columns": [
     "global_id",

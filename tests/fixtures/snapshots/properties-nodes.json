@@ -1,0 +1,3505 @@
+{
+ "graph": {
+  "nodes": {
+   "Entity m:1": {
+    "labels": [
+     "Entity",
+     "IfcPerson"
+    ],
+    "properties": {
+     "FamilyName": "Tester",
+     "id": "m:1",
+     "ifc_class": "IfcPerson",
+     "model_id": "m",
+     "step_id": 1
+    }
+   },
+   "Entity m:10": {
+    "labels": [
+     "Entity",
+     "IfcGeometricRepresentationContext",
+     "IfcRepresentationContext"
+    ],
+    "properties": {
+     "ContextType": "Model",
+     "CoordinateSpaceDimension": 3,
+     "Precision": 1e-05,
+     "id": "m:10",
+     "ifc_class": "IfcGeometricRepresentationContext",
+     "model_id": "m",
+     "step_id": 10
+    }
+   },
+   "Entity m:12": {
+    "labels": [
+     "Entity",
+     "IfcContext",
+     "IfcObjectDefinition",
+     "IfcProject",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props000000000000001P",
+     "Name": "Properties",
+     "id": "m:12",
+     "ifc_class": "IfcProject",
+     "model_id": "m",
+     "step_id": 12
+    }
+   },
+   "Entity m:2": {
+    "labels": [
+     "Entity",
+     "IfcOrganization"
+    ],
+    "properties": {
+     "Name": "IFC-DB tests",
+     "id": "m:2",
+     "ifc_class": "IfcOrganization",
+     "model_id": "m",
+     "step_id": 2
+    }
+   },
+   "Entity m:20": {
+    "labels": [
+     "Entity",
+     "IfcObject",
+     "IfcObjectDefinition",
+     "IfcProduct",
+     "IfcRoot",
+     "IfcSite",
+     "IfcSpatialElement",
+     "IfcSpatialStructureElement"
+    ],
+    "properties": {
+     "CompositionType": "ELEMENT",
+     "GlobalId": "0Props000000000000002S",
+     "Name": "Site",
+     "OwnerHistory__step": 5,
+     "id": "m:20",
+     "ifc_class": "IfcSite",
+     "model_id": "m",
+     "step_id": 20
+    }
+   },
+   "Entity m:21": {
+    "labels": [
+     "Entity",
+     "IfcLocalPlacement",
+     "IfcObjectPlacement"
+    ],
+    "properties": {
+     "id": "m:21",
+     "ifc_class": "IfcLocalPlacement",
+     "model_id": "m",
+     "step_id": 21
+    }
+   },
+   "Entity m:22": {
+    "labels": [
+     "Entity",
+     "IfcBuilding",
+     "IfcObject",
+     "IfcObjectDefinition",
+     "IfcProduct",
+     "IfcRoot",
+     "IfcSpatialElement",
+     "IfcSpatialStructureElement"
+    ],
+    "properties": {
+     "CompositionType": "ELEMENT",
+     "GlobalId": "0Props000000000000003B",
+     "Name": "Building",
+     "OwnerHistory__step": 5,
+     "id": "m:22",
+     "ifc_class": "IfcBuilding",
+     "model_id": "m",
+     "step_id": 22
+    }
+   },
+   "Entity m:23": {
+    "labels": [
+     "Entity",
+     "IfcLocalPlacement",
+     "IfcObjectPlacement"
+    ],
+    "properties": {
+     "id": "m:23",
+     "ifc_class": "IfcLocalPlacement",
+     "model_id": "m",
+     "step_id": 23
+    }
+   },
+   "Entity m:24": {
+    "labels": [
+     "Entity",
+     "IfcBuildingStorey",
+     "IfcObject",
+     "IfcObjectDefinition",
+     "IfcProduct",
+     "IfcRoot",
+     "IfcSpatialElement",
+     "IfcSpatialStructureElement"
+    ],
+    "properties": {
+     "CompositionType": "ELEMENT",
+     "Elevation": 0.0,
+     "GlobalId": "0Props000000000000004F",
+     "Name": "Floor",
+     "OwnerHistory__step": 5,
+     "elevation_m": 0.0,
+     "elevation_source": "attribute",
+     "id": "m:24",
+     "ifc_class": "IfcBuildingStorey",
+     "model_id": "m",
+     "step_id": 24
+    }
+   },
+   "Entity m:25": {
+    "labels": [
+     "Entity",
+     "IfcLocalPlacement",
+     "IfcObjectPlacement"
+    ],
+    "properties": {
+     "id": "m:25",
+     "ifc_class": "IfcLocalPlacement",
+     "model_id": "m",
+     "step_id": 25
+    }
+   },
+   "Entity m:26": {
+    "labels": [
+     "Entity",
+     "IfcRelAggregates",
+     "IfcRelDecomposes",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props000000000000005A",
+     "OwnerHistory__step": 5,
+     "id": "m:26",
+     "ifc_class": "IfcRelAggregates",
+     "model_id": "m",
+     "step_id": 26
+    }
+   },
+   "Entity m:27": {
+    "labels": [
+     "Entity",
+     "IfcRelAggregates",
+     "IfcRelDecomposes",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props000000000000006A",
+     "OwnerHistory__step": 5,
+     "id": "m:27",
+     "ifc_class": "IfcRelAggregates",
+     "model_id": "m",
+     "step_id": 27
+    }
+   },
+   "Entity m:28": {
+    "labels": [
+     "Entity",
+     "IfcRelAggregates",
+     "IfcRelDecomposes",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props000000000000007A",
+     "OwnerHistory__step": 5,
+     "id": "m:28",
+     "ifc_class": "IfcRelAggregates",
+     "model_id": "m",
+     "step_id": 28
+    }
+   },
+   "Entity m:3": {
+    "labels": [
+     "Entity",
+     "IfcPersonAndOrganization"
+    ],
+    "properties": {
+     "id": "m:3",
+     "ifc_class": "IfcPersonAndOrganization",
+     "model_id": "m",
+     "step_id": 3
+    }
+   },
+   "Entity m:30": {
+    "labels": [
+     "Entity",
+     "IfcBuildingElement",
+     "IfcElement",
+     "IfcObject",
+     "IfcObjectDefinition",
+     "IfcProduct",
+     "IfcRoot",
+     "IfcWall"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000W1",
+     "Name": "Wall A",
+     "OwnerHistory__step": 5,
+     "PredefinedType": "STANDARD",
+     "id": "m:30",
+     "ifc_class": "IfcWall",
+     "model_id": "m",
+     "step_id": 30
+    }
+   },
+   "Entity m:31": {
+    "labels": [
+     "Entity",
+     "IfcLocalPlacement",
+     "IfcObjectPlacement"
+    ],
+    "properties": {
+     "id": "m:31",
+     "ifc_class": "IfcLocalPlacement",
+     "model_id": "m",
+     "step_id": 31
+    }
+   },
+   "Entity m:32": {
+    "labels": [
+     "Entity",
+     "IfcBuildingElementType",
+     "IfcElementType",
+     "IfcObjectDefinition",
+     "IfcRoot",
+     "IfcTypeObject",
+     "IfcTypeProduct",
+     "IfcWallType"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000T1",
+     "Name": "Wall type",
+     "OwnerHistory__step": 5,
+     "PredefinedType": "STANDARD",
+     "id": "m:32",
+     "ifc_class": "IfcWallType",
+     "model_id": "m",
+     "step_id": 32
+    }
+   },
+   "Entity m:33": {
+    "labels": [
+     "Entity",
+     "IfcRelDefines",
+     "IfcRelDefinesByType",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000R1",
+     "OwnerHistory__step": 5,
+     "id": "m:33",
+     "ifc_class": "IfcRelDefinesByType",
+     "model_id": "m",
+     "step_id": 33
+    }
+   },
+   "Entity m:34": {
+    "labels": [
+     "Entity",
+     "IfcRelConnects",
+     "IfcRelContainedInSpatialStructure",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000R2",
+     "OwnerHistory__step": 5,
+     "id": "m:34",
+     "ifc_class": "IfcRelContainedInSpatialStructure",
+     "model_id": "m",
+     "step_id": 34
+    }
+   },
+   "Entity m:35": {
+    "labels": [
+     "Entity",
+     "IfcBuildingElement",
+     "IfcElement",
+     "IfcObject",
+     "IfcObjectDefinition",
+     "IfcProduct",
+     "IfcRoot",
+     "IfcWall"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000W2",
+     "Name": "Wall B",
+     "OwnerHistory__step": 5,
+     "PredefinedType": "STANDARD",
+     "id": "m:35",
+     "ifc_class": "IfcWall",
+     "model_id": "m",
+     "step_id": 35
+    }
+   },
+   "Entity m:36": {
+    "labels": [
+     "Entity",
+     "IfcLocalPlacement",
+     "IfcObjectPlacement"
+    ],
+    "properties": {
+     "id": "m:36",
+     "ifc_class": "IfcLocalPlacement",
+     "model_id": "m",
+     "step_id": 36
+    }
+   },
+   "Entity m:4": {
+    "labels": [
+     "Entity",
+     "IfcApplication"
+    ],
+    "properties": {
+     "ApplicationFullName": "IFC-DB tests",
+     "ApplicationIdentifier": "ifcdb-tests",
+     "Version": "1",
+     "id": "m:4",
+     "ifc_class": "IfcApplication",
+     "model_id": "m",
+     "step_id": 4
+    }
+   },
+   "Entity m:5": {
+    "labels": [
+     "Entity",
+     "IfcOwnerHistory"
+    ],
+    "properties": {
+     "ChangeAction": "ADDED",
+     "CreationDate": 1765065600,
+     "id": "m:5",
+     "ifc_class": "IfcOwnerHistory",
+     "model_id": "m",
+     "step_id": 5
+    }
+   },
+   "Entity m:50": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertySingleValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "Name": "IsExternal",
+     "NominalValue": true,
+     "NominalValue__type": "IFCBOOLEAN",
+     "id": "m:50",
+     "ifc_class": "IfcPropertySingleValue",
+     "model_id": "m",
+     "step_id": 50
+    }
+   },
+   "Entity m:51": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertySingleValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "Name": "FireRating",
+     "NominalValue": "EI 60",
+     "NominalValue__type": "IFCLABEL",
+     "id": "m:51",
+     "ifc_class": "IfcPropertySingleValue",
+     "model_id": "m",
+     "step_id": 51
+    }
+   },
+   "Entity m:52": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertyEnumeratedValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "EnumerationValues": "[{\"t\": \"IFCLABEL\", \"v\": [\"NEW\"]}, {\"t\": \"IFCLABEL\", \"v\": [\"TEMPORARY\"]}]",
+     "EnumerationValues__type": "$json",
+     "Name": "Status",
+     "id": "m:52",
+     "ifc_class": "IfcPropertyEnumeratedValue",
+     "model_id": "m",
+     "step_id": 52
+    }
+   },
+   "Entity m:53": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertyListValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "ListValues": "[{\"t\": \"IFCLENGTHMEASURE\", \"v\": [0.1]}, {\"t\": \"IFCLENGTHMEASURE\", \"v\": [0.25]}]",
+     "ListValues__type": "$json",
+     "Name": "LayerThicknesses",
+     "id": "m:53",
+     "ifc_class": "IfcPropertyListValue",
+     "model_id": "m",
+     "step_id": 53
+    }
+   },
+   "Entity m:54": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertyBoundedValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "LowerBoundValue": 270.0,
+     "LowerBoundValue__type": "IFCTHERMODYNAMICTEMPERATUREMEASURE",
+     "Name": "Temperature",
+     "UpperBoundValue": 300.0,
+     "UpperBoundValue__type": "IFCTHERMODYNAMICTEMPERATUREMEASURE",
+     "id": "m:54",
+     "ifc_class": "IfcPropertyBoundedValue",
+     "model_id": "m",
+     "step_id": 54
+    }
+   },
+   "Entity m:55": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertySingleValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "Name": "Reference",
+     "id": "m:55",
+     "ifc_class": "IfcPropertySingleValue",
+     "model_id": "m",
+     "step_id": 55
+    }
+   },
+   "Entity m:56": {
+    "labels": [
+     "Entity",
+     "IfcPropertyDefinition",
+     "IfcPropertySet",
+     "IfcPropertySetDefinition",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000P1",
+     "Name": "Pset_WallCommon",
+     "OwnerHistory__step": 5,
+     "id": "m:56",
+     "ifc_class": "IfcPropertySet",
+     "model_id": "m",
+     "step_id": 56
+    }
+   },
+   "Entity m:57": {
+    "labels": [
+     "Entity",
+     "IfcRelDefines",
+     "IfcRelDefinesByProperties",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000R3",
+     "OwnerHistory__step": 5,
+     "id": "m:57",
+     "ifc_class": "IfcRelDefinesByProperties",
+     "model_id": "m",
+     "step_id": 57
+    }
+   },
+   "Entity m:58": {
+    "labels": [
+     "Entity",
+     "IfcPhysicalQuantity",
+     "IfcPhysicalSimpleQuantity",
+     "IfcQuantityLength"
+    ],
+    "properties": {
+     "LengthValue": 5.0,
+     "Name": "Length",
+     "id": "m:58",
+     "ifc_class": "IfcQuantityLength",
+     "model_id": "m",
+     "step_id": 58
+    }
+   },
+   "Entity m:59": {
+    "labels": [
+     "Entity",
+     "IfcElementQuantity",
+     "IfcPropertyDefinition",
+     "IfcPropertySetDefinition",
+     "IfcQuantitySet",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000Q1",
+     "Name": "Qto_WallBaseQuantities",
+     "OwnerHistory__step": 5,
+     "id": "m:59",
+     "ifc_class": "IfcElementQuantity",
+     "model_id": "m",
+     "step_id": 59
+    }
+   },
+   "Entity m:6": {
+    "labels": [
+     "Entity",
+     "IfcNamedUnit",
+     "IfcSIUnit"
+    ],
+    "properties": {
+     "Name": "METRE",
+     "UnitType": "LENGTHUNIT",
+     "id": "m:6",
+     "ifc_class": "IfcSIUnit",
+     "model_id": "m",
+     "step_id": 6
+    }
+   },
+   "Entity m:60": {
+    "labels": [
+     "Entity",
+     "IfcPropertyDefinition",
+     "IfcPropertySet",
+     "IfcPropertySetDefinition",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000P2",
+     "Name": "Pset_WallCommon",
+     "OwnerHistory__step": 5,
+     "id": "m:60",
+     "ifc_class": "IfcPropertySet",
+     "model_id": "m",
+     "step_id": 60
+    }
+   },
+   "Entity m:61": {
+    "labels": [
+     "Entity",
+     "IfcRelDefines",
+     "IfcRelDefinesByProperties",
+     "IfcRelationship",
+     "IfcRoot"
+    ],
+    "properties": {
+     "GlobalId": "0Props00000000000000R4",
+     "OwnerHistory__step": 5,
+     "id": "m:61",
+     "ifc_class": "IfcRelDefinesByProperties",
+     "model_id": "m",
+     "step_id": 61
+    }
+   },
+   "Entity m:62": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertySingleValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "Name": "AcousticRating",
+     "NominalValue": "R 45",
+     "NominalValue__type": "IFCLABEL",
+     "id": "m:62",
+     "ifc_class": "IfcPropertySingleValue",
+     "model_id": "m",
+     "step_id": 62
+    }
+   },
+   "Entity m:63": {
+    "labels": [
+     "Entity",
+     "IfcProperty",
+     "IfcPropertyAbstraction",
+     "IfcPropertySingleValue",
+     "IfcSimpleProperty"
+    ],
+    "properties": {
+     "Name": "FireRating",
+     "NominalValue": "EI 30",
+     "NominalValue__type": "IFCLABEL",
+     "id": "m:63",
+     "ifc_class": "IfcPropertySingleValue",
+     "model_id": "m",
+     "step_id": 63
+    }
+   },
+   "Entity m:7": {
+    "labels": [
+     "Entity",
+     "IfcUnitAssignment"
+    ],
+    "properties": {
+     "id": "m:7",
+     "ifc_class": "IfcUnitAssignment",
+     "model_id": "m",
+     "step_id": 7
+    }
+   },
+   "Entity m:8": {
+    "labels": [
+     "Entity",
+     "IfcCartesianPoint",
+     "IfcGeometricRepresentationItem",
+     "IfcPoint",
+     "IfcRepresentationItem"
+    ],
+    "properties": {
+     "Coordinates": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "id": "m:8",
+     "ifc_class": "IfcCartesianPoint",
+     "model_id": "m",
+     "step_id": 8
+    }
+   },
+   "Entity m:9": {
+    "labels": [
+     "Entity",
+     "IfcAxis2Placement3D",
+     "IfcGeometricRepresentationItem",
+     "IfcPlacement",
+     "IfcRepresentationItem"
+    ],
+    "properties": {
+     "id": "m:9",
+     "ifc_class": "IfcAxis2Placement3D",
+     "model_id": "m",
+     "step_id": 9
+    }
+   },
+   "Model m": {
+    "labels": [
+     "Model"
+    ],
+    "properties": {
+     "entities": 41,
+     "file_name": "properties.ifc",
+     "form_version": 2,
+     "format": "step",
+     "geometry": "nodes",
+     "id": "m",
+     "ifc_header": "[[\"FILE_DESCRIPTION\", [[\"ViewDefinition [ReferenceView]\"], \"2;1\"]], [\"FILE_NAME\", [\"properties.ifc\", \"2026-12-06T00:00:00\", [\"\"], [\"\"], \"IFC-DB tests\", \"IFC-DB tests\", \"\"]], [\"FILE_SCHEMA\", [[\"IFC4\"]]]]",
+     "ifc_project_guid": "0Props000000000000001P",
+     "lossless": true,
+     "relationships": 87,
+     "schema": "IFC4",
+     "skipped": 0,
+     "state": "done"
+    }
+   }
+  },
+  "relationships": [
+   "[\"Entity m:1\", \"ENGAGED_IN\", {}, \"Entity m:3\"]",
+   "[\"Entity m:10\", \"WORLD_COORDINATE_SYSTEM\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:12\", \"IS_DECOMPOSED_BY\", {}, \"Entity m:26\"]",
+   "[\"Entity m:12\", \"OWNER_HISTORY\", {\"position\": 0}, \"Entity m:5\"]",
+   "[\"Entity m:12\", \"REPRESENTATION_CONTEXTS\", {\"position\": 0}, \"Entity m:10\"]",
+   "[\"Entity m:12\", \"UNITS_IN_CONTEXT\", {\"position\": 0}, \"Entity m:7\"]",
+   "[\"Entity m:2\", \"ENGAGES\", {}, \"Entity m:3\"]",
+   "[\"Entity m:20\", \"DECOMPOSES\", {}, \"Entity m:26\"]",
+   "[\"Entity m:20\", \"IS_DECOMPOSED_BY\", {}, \"Entity m:27\"]",
+   "[\"Entity m:20\", \"OBJECT_PLACEMENT\", {\"position\": 0}, \"Entity m:21\"]",
+   "[\"Entity m:21\", \"PLACES_OBJECT\", {}, \"Entity m:20\"]",
+   "[\"Entity m:21\", \"REFERENCED_BY_PLACEMENTS\", {}, \"Entity m:23\"]",
+   "[\"Entity m:21\", \"RELATIVE_PLACEMENT\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:22\", \"DECOMPOSES\", {}, \"Entity m:27\"]",
+   "[\"Entity m:22\", \"IS_DECOMPOSED_BY\", {}, \"Entity m:28\"]",
+   "[\"Entity m:22\", \"OBJECT_PLACEMENT\", {\"position\": 0}, \"Entity m:23\"]",
+   "[\"Entity m:23\", \"PLACEMENT_REL_TO\", {\"position\": 0}, \"Entity m:21\"]",
+   "[\"Entity m:23\", \"PLACES_OBJECT\", {}, \"Entity m:22\"]",
+   "[\"Entity m:23\", \"REFERENCED_BY_PLACEMENTS\", {}, \"Entity m:25\"]",
+   "[\"Entity m:23\", \"RELATIVE_PLACEMENT\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:24\", \"CONTAINS_ELEMENTS\", {}, \"Entity m:34\"]",
+   "[\"Entity m:24\", \"DECOMPOSES\", {}, \"Entity m:28\"]",
+   "[\"Entity m:24\", \"OBJECT_PLACEMENT\", {\"position\": 0}, \"Entity m:25\"]",
+   "[\"Entity m:25\", \"PLACEMENT_REL_TO\", {\"position\": 0}, \"Entity m:23\"]",
+   "[\"Entity m:25\", \"PLACES_OBJECT\", {}, \"Entity m:24\"]",
+   "[\"Entity m:25\", \"REFERENCED_BY_PLACEMENTS\", {}, \"Entity m:31\"]",
+   "[\"Entity m:25\", \"REFERENCED_BY_PLACEMENTS\", {}, \"Entity m:36\"]",
+   "[\"Entity m:25\", \"RELATIVE_PLACEMENT\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:26\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:20\"]",
+   "[\"Entity m:26\", \"RELATING_OBJECT\", {\"position\": 0}, \"Entity m:12\"]",
+   "[\"Entity m:27\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:22\"]",
+   "[\"Entity m:27\", \"RELATING_OBJECT\", {\"position\": 0}, \"Entity m:20\"]",
+   "[\"Entity m:28\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:24\"]",
+   "[\"Entity m:28\", \"RELATING_OBJECT\", {\"position\": 0}, \"Entity m:22\"]",
+   "[\"Entity m:3\", \"THE_ORGANIZATION\", {\"position\": 0}, \"Entity m:2\"]",
+   "[\"Entity m:3\", \"THE_PERSON\", {\"position\": 0}, \"Entity m:1\"]",
+   "[\"Entity m:30\", \"CONTAINED_IN_STRUCTURE\", {}, \"Entity m:34\"]",
+   "[\"Entity m:30\", \"IS_DEFINED_BY\", {}, \"Entity m:57\"]",
+   "[\"Entity m:30\", \"IS_DEFINED_BY\", {}, \"Entity m:61\"]",
+   "[\"Entity m:30\", \"IS_TYPED_BY\", {}, \"Entity m:33\"]",
+   "[\"Entity m:30\", \"OBJECT_PLACEMENT\", {\"position\": 0}, \"Entity m:31\"]",
+   "[\"Entity m:31\", \"PLACEMENT_REL_TO\", {\"position\": 0}, \"Entity m:25\"]",
+   "[\"Entity m:31\", \"PLACES_OBJECT\", {}, \"Entity m:30\"]",
+   "[\"Entity m:31\", \"RELATIVE_PLACEMENT\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:32\", \"HAS_PROPERTY_SETS\", {\"position\": 0}, \"Entity m:60\"]",
+   "[\"Entity m:32\", \"TYPES\", {}, \"Entity m:33\"]",
+   "[\"Entity m:33\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:30\"]",
+   "[\"Entity m:33\", \"RELATED_OBJECTS\", {\"position\": 1}, \"Entity m:35\"]",
+   "[\"Entity m:33\", \"RELATING_TYPE\", {\"position\": 0}, \"Entity m:32\"]",
+   "[\"Entity m:34\", \"RELATED_ELEMENTS\", {\"position\": 0}, \"Entity m:30\"]",
+   "[\"Entity m:34\", \"RELATED_ELEMENTS\", {\"position\": 1}, \"Entity m:35\"]",
+   "[\"Entity m:34\", \"RELATING_STRUCTURE\", {\"position\": 0}, \"Entity m:24\"]",
+   "[\"Entity m:35\", \"CONTAINED_IN_STRUCTURE\", {}, \"Entity m:34\"]",
+   "[\"Entity m:35\", \"IS_TYPED_BY\", {}, \"Entity m:33\"]",
+   "[\"Entity m:35\", \"OBJECT_PLACEMENT\", {\"position\": 0}, \"Entity m:36\"]",
+   "[\"Entity m:36\", \"PLACEMENT_REL_TO\", {\"position\": 0}, \"Entity m:25\"]",
+   "[\"Entity m:36\", \"PLACES_OBJECT\", {}, \"Entity m:35\"]",
+   "[\"Entity m:36\", \"RELATIVE_PLACEMENT\", {\"position\": 0}, \"Entity m:9\"]",
+   "[\"Entity m:4\", \"APPLICATION_DEVELOPER\", {\"position\": 0}, \"Entity m:2\"]",
+   "[\"Entity m:5\", \"OWNING_APPLICATION\", {\"position\": 0}, \"Entity m:4\"]",
+   "[\"Entity m:5\", \"OWNING_USER\", {\"position\": 0}, \"Entity m:3\"]",
+   "[\"Entity m:50\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:51\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:52\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:53\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:54\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:55\", \"PART_OF_PSET\", {}, \"Entity m:56\"]",
+   "[\"Entity m:56\", \"DEFINES_OCCURRENCE\", {}, \"Entity m:57\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 0}, \"Entity m:50\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 1}, \"Entity m:51\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 2}, \"Entity m:52\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 3}, \"Entity m:53\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 4}, \"Entity m:54\"]",
+   "[\"Entity m:56\", \"HAS_PROPERTIES\", {\"position\": 5}, \"Entity m:55\"]",
+   "[\"Entity m:57\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:30\"]",
+   "[\"Entity m:57\", \"RELATING_PROPERTY_DEFINITION\", {\"position\": 0}, \"Entity m:56\"]",
+   "[\"Entity m:59\", \"DEFINES_OCCURRENCE\", {}, \"Entity m:61\"]",
+   "[\"Entity m:59\", \"QUANTITIES\", {\"position\": 0}, \"Entity m:58\"]",
+   "[\"Entity m:60\", \"DEFINES_TYPE\", {}, \"Entity m:32\"]",
+   "[\"Entity m:60\", \"HAS_PROPERTIES\", {\"position\": 0}, \"Entity m:62\"]",
+   "[\"Entity m:60\", \"HAS_PROPERTIES\", {\"position\": 1}, \"Entity m:63\"]",
+   "[\"Entity m:61\", \"RELATED_OBJECTS\", {\"position\": 0}, \"Entity m:30\"]",
+   "[\"Entity m:61\", \"RELATING_PROPERTY_DEFINITION\", {\"position\": 0}, \"Entity m:59\"]",
+   "[\"Entity m:62\", \"PART_OF_PSET\", {}, \"Entity m:60\"]",
+   "[\"Entity m:63\", \"PART_OF_PSET\", {}, \"Entity m:60\"]",
+   "[\"Entity m:7\", \"UNITS\", {\"position\": 0}, \"Entity m:6\"]",
+   "[\"Entity m:9\", \"LOCATION\", {\"position\": 0}, \"Entity m:8\"]",
+   "[\"Model m\", \"HAS_PROJECT\", {}, \"Entity m:12\"]"
+  ]
+ },
+ "paths": {
+  "1": {
+   "global_id": "0Props000000000000001P",
+   "path": "OwnerHistory.OwningUser.ThePerson"
+  },
+  "10": {
+   "global_id": "0Props000000000000001P",
+   "path": "RepresentationContexts"
+  },
+  "12": {
+   "global_id": "0Props000000000000001P",
+   "path": ""
+  },
+  "2": {
+   "global_id": "0Props000000000000001P",
+   "path": "OwnerHistory.OwningApplication.ApplicationDeveloper"
+  },
+  "20": {
+   "global_id": "0Props000000000000002S",
+   "path": ""
+  },
+  "21": {
+   "global_id": "0Props000000000000002S",
+   "path": "ObjectPlacement"
+  },
+  "22": {
+   "global_id": "0Props000000000000003B",
+   "path": ""
+  },
+  "23": {
+   "global_id": "0Props000000000000003B",
+   "path": "ObjectPlacement"
+  },
+  "24": {
+   "global_id": "0Props000000000000004F",
+   "path": ""
+  },
+  "25": {
+   "global_id": "0Props000000000000004F",
+   "path": "ObjectPlacement"
+  },
+  "26": {
+   "global_id": "0Props000000000000005A",
+   "path": ""
+  },
+  "27": {
+   "global_id": "0Props000000000000006A",
+   "path": ""
+  },
+  "28": {
+   "global_id": "0Props000000000000007A",
+   "path": ""
+  },
+  "3": {
+   "global_id": "0Props000000000000001P",
+   "path": "OwnerHistory.OwningUser"
+  },
+  "30": {
+   "global_id": "0Props00000000000000W1",
+   "path": ""
+  },
+  "31": {
+   "global_id": "0Props00000000000000W1",
+   "path": "ObjectPlacement"
+  },
+  "32": {
+   "global_id": "0Props00000000000000T1",
+   "path": ""
+  },
+  "33": {
+   "global_id": "0Props00000000000000R1",
+   "path": ""
+  },
+  "34": {
+   "global_id": "0Props00000000000000R2",
+   "path": ""
+  },
+  "35": {
+   "global_id": "0Props00000000000000W2",
+   "path": ""
+  },
+  "36": {
+   "global_id": "0Props00000000000000W2",
+   "path": "ObjectPlacement"
+  },
+  "4": {
+   "global_id": "0Props000000000000001P",
+   "path": "OwnerHistory.OwningApplication"
+  },
+  "5": {
+   "global_id": "0Props000000000000001P",
+   "path": "OwnerHistory"
+  },
+  "50": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties"
+  },
+  "51": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties[1]"
+  },
+  "52": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties[2]"
+  },
+  "53": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties[3]"
+  },
+  "54": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties[4]"
+  },
+  "55": {
+   "global_id": "0Props00000000000000P1",
+   "path": "HasProperties[5]"
+  },
+  "56": {
+   "global_id": "0Props00000000000000P1",
+   "path": ""
+  },
+  "57": {
+   "global_id": "0Props00000000000000R3",
+   "path": ""
+  },
+  "58": {
+   "global_id": "0Props00000000000000Q1",
+   "path": "Quantities"
+  },
+  "59": {
+   "global_id": "0Props00000000000000Q1",
+   "path": ""
+  },
+  "6": {
+   "global_id": "0Props000000000000001P",
+   "path": "UnitsInContext.Units"
+  },
+  "60": {
+   "global_id": "0Props00000000000000P2",
+   "path": ""
+  },
+  "61": {
+   "global_id": "0Props00000000000000R4",
+   "path": ""
+  },
+  "62": {
+   "global_id": "0Props00000000000000P2",
+   "path": "HasProperties"
+  },
+  "63": {
+   "global_id": "0Props00000000000000P2",
+   "path": "HasProperties[1]"
+  },
+  "7": {
+   "global_id": "0Props000000000000001P",
+   "path": "UnitsInContext"
+  },
+  "8": {
+   "global_id": "0Props000000000000002S",
+   "path": "ObjectPlacement.RelativePlacement.Location"
+  },
+  "9": {
+   "global_id": "0Props000000000000002S",
+   "path": "ObjectPlacement.RelativePlacement"
+  }
+ },
+ "property_values": {
+  "Pset_WallCommon AcousticRating": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon FireRating": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": "IFCLABEL",
+    "value": "EI 60"
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon IsExternal": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": "IFCBOOLEAN",
+    "value": true
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon LayerThicknesses": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon Reference": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon Status": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ],
+  "Pset_WallCommon Temperature": [
+   {
+    "global_id": "0Props000000000000001P",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000002S",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000003B",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000004F",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000005A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000006A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props000000000000007A",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000P2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000Q1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R2",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R3",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000R4",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000T1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W1",
+    "type": null,
+    "value": null
+   },
+   {
+    "global_id": "0Props00000000000000W2",
+    "type": null,
+    "value": null
+   }
+  ]
+ },
+ "queries": {
+  "[\"areas\", {}]": {
+   "columns": [
+    "storey",
+    "elevation",
+    "elevation_m",
+    "elevation_source",
+    "spaces",
+    "net_floor_area"
+   ],
+   "name": "areas",
+   "rows": [
+    [
+     "Floor",
+     0.0,
+     0.0,
+     "attribute",
+     0,
+     0
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"element-classes\", {}]": {
+   "columns": [
+    "class",
+    "count"
+   ],
+   "name": "element-classes",
+   "rows": [
+    [
+     "IfcWall",
+     2
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000001P\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000002S\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000003B\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000004F\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000005A\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000006A\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props000000000000007A\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000P1\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000P2\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000Q1\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000R1\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000R2\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000R3\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000R4\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000T1\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000W1\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [
+    [
+     "Pset_WallCommon",
+     "IsExternal",
+     true,
+     "IFCBOOLEAN",
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "FireRating",
+     "EI 60",
+     "IFCLABEL",
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "Status",
+     [
+      "NEW",
+      "TEMPORARY"
+     ],
+     "IFCLABEL",
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "LayerThicknesses",
+     [
+      0.1,
+      0.25
+     ],
+     "IFCLENGTHMEASURE",
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "Temperature",
+     null,
+     null,
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "Reference",
+     null,
+     null,
+     "occurrence"
+    ],
+    [
+     "Pset_WallCommon",
+     "AcousticRating",
+     "R 45",
+     "IFCLABEL",
+     "type"
+    ],
+    [
+     "Pset_WallCommon",
+     "FireRating",
+     "EI 30",
+     "IFCLABEL",
+     "type"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Props00000000000000W2\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [
+    [
+     "Pset_WallCommon",
+     "AcousticRating",
+     "R 45",
+     "IFCLABEL",
+     "type"
+    ],
+    [
+     "Pset_WallCommon",
+     "FireRating",
+     "EI 30",
+     "IFCLABEL",
+     "type"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"elements\", {\"class\": \"IfcProduct\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "container"
+   ],
+   "name": "elements",
+   "rows": [
+    [
+     "0Props000000000000003B",
+     "IfcBuilding",
+     "Building",
+     null
+    ],
+    [
+     "0Props000000000000004F",
+     "IfcBuildingStorey",
+     "Floor",
+     null
+    ],
+    [
+     "0Props000000000000002S",
+     "IfcSite",
+     "Site",
+     null
+    ],
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     "Floor"
+    ],
+    [
+     "0Props00000000000000W2",
+     "IfcWall",
+     "Wall B",
+     "Floor"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"elements\", {\"class\": \"IfcSpace\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "container"
+   ],
+   "name": "elements",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"elements\", {\"class\": \"IfcWall\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "container"
+   ],
+   "name": "elements",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     "Floor"
+    ],
+    [
+     "0Props00000000000000W2",
+     "IfcWall",
+     "Wall B",
+     "Floor"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000001P\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000001P",
+     "IfcProject",
+     12,
+     {
+      "GlobalId": "0Props000000000000001P",
+      "Name": "Properties",
+      "id": "m:12",
+      "ifc_class": "IfcProject",
+      "model_id": "m",
+      "step_id": 12
+     },
+     [
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000005A",
+       "step_id": 26
+      },
+      {
+       "attribute": "OWNER_HISTORY",
+       "class": "IfcOwnerHistory",
+       "global_id": null,
+       "step_id": 5
+      },
+      {
+       "attribute": "REPRESENTATION_CONTEXTS",
+       "class": "IfcGeometricRepresentationContext",
+       "global_id": null,
+       "step_id": 10
+      },
+      {
+       "attribute": "UNITS_IN_CONTEXT",
+       "class": "IfcUnitAssignment",
+       "global_id": null,
+       "step_id": 7
+      }
+     ],
+     [
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000005A",
+       "step_id": 26
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000002S\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000002S",
+     "IfcSite",
+     20,
+     {
+      "CompositionType": "ELEMENT",
+      "GlobalId": "0Props000000000000002S",
+      "Name": "Site",
+      "OwnerHistory__step": 5,
+      "id": "m:20",
+      "ifc_class": "IfcSite",
+      "model_id": "m",
+      "step_id": 20
+     },
+     [
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000005A",
+       "step_id": 26
+      },
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000006A",
+       "step_id": 27
+      },
+      {
+       "attribute": "OBJECT_PLACEMENT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 21
+      }
+     ],
+     [
+      {
+       "attribute": "PLACES_OBJECT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 21
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000005A",
+       "step_id": 26
+      },
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000006A",
+       "step_id": 27
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000003B\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000003B",
+     "IfcBuilding",
+     22,
+     {
+      "CompositionType": "ELEMENT",
+      "GlobalId": "0Props000000000000003B",
+      "Name": "Building",
+      "OwnerHistory__step": 5,
+      "id": "m:22",
+      "ifc_class": "IfcBuilding",
+      "model_id": "m",
+      "step_id": 22
+     },
+     [
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000006A",
+       "step_id": 27
+      },
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000007A",
+       "step_id": 28
+      },
+      {
+       "attribute": "OBJECT_PLACEMENT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 23
+      }
+     ],
+     [
+      {
+       "attribute": "PLACES_OBJECT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 23
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000006A",
+       "step_id": 27
+      },
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000007A",
+       "step_id": 28
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000004F\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000004F",
+     "IfcBuildingStorey",
+     24,
+     {
+      "CompositionType": "ELEMENT",
+      "Elevation": 0.0,
+      "GlobalId": "0Props000000000000004F",
+      "Name": "Floor",
+      "OwnerHistory__step": 5,
+      "elevation_m": 0.0,
+      "elevation_source": "attribute",
+      "id": "m:24",
+      "ifc_class": "IfcBuildingStorey",
+      "model_id": "m",
+      "step_id": 24
+     },
+     [
+      {
+       "attribute": "CONTAINS_ELEMENTS",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      },
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000007A",
+       "step_id": 28
+      },
+      {
+       "attribute": "OBJECT_PLACEMENT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 25
+      }
+     ],
+     [
+      {
+       "attribute": "PLACES_OBJECT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 25
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelAggregates",
+       "global_id": "0Props000000000000007A",
+       "step_id": 28
+      },
+      {
+       "attribute": "RELATING_STRUCTURE",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000005A\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000005A",
+     "IfcRelAggregates",
+     26,
+     {
+      "GlobalId": "0Props000000000000005A",
+      "OwnerHistory__step": 5,
+      "id": "m:26",
+      "ifc_class": "IfcRelAggregates",
+      "model_id": "m",
+      "step_id": 26
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcSite",
+       "global_id": "0Props000000000000002S",
+       "step_id": 20
+      },
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcProject",
+       "global_id": "0Props000000000000001P",
+       "step_id": 12
+      }
+     ],
+     [
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcSite",
+       "global_id": "0Props000000000000002S",
+       "step_id": 20
+      },
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcProject",
+       "global_id": "0Props000000000000001P",
+       "step_id": 12
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000006A\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000006A",
+     "IfcRelAggregates",
+     27,
+     {
+      "GlobalId": "0Props000000000000006A",
+      "OwnerHistory__step": 5,
+      "id": "m:27",
+      "ifc_class": "IfcRelAggregates",
+      "model_id": "m",
+      "step_id": 27
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcBuilding",
+       "global_id": "0Props000000000000003B",
+       "step_id": 22
+      },
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcSite",
+       "global_id": "0Props000000000000002S",
+       "step_id": 20
+      }
+     ],
+     [
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcBuilding",
+       "global_id": "0Props000000000000003B",
+       "step_id": 22
+      },
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcSite",
+       "global_id": "0Props000000000000002S",
+       "step_id": 20
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props000000000000007A\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props000000000000007A",
+     "IfcRelAggregates",
+     28,
+     {
+      "GlobalId": "0Props000000000000007A",
+      "OwnerHistory__step": 5,
+      "id": "m:28",
+      "ifc_class": "IfcRelAggregates",
+      "model_id": "m",
+      "step_id": 28
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcBuildingStorey",
+       "global_id": "0Props000000000000004F",
+       "step_id": 24
+      },
+      {
+       "attribute": "RELATING_OBJECT",
+       "class": "IfcBuilding",
+       "global_id": "0Props000000000000003B",
+       "step_id": 22
+      }
+     ],
+     [
+      {
+       "attribute": "DECOMPOSES",
+       "class": "IfcBuildingStorey",
+       "global_id": "0Props000000000000004F",
+       "step_id": 24
+      },
+      {
+       "attribute": "IS_DECOMPOSED_BY",
+       "class": "IfcBuilding",
+       "global_id": "0Props000000000000003B",
+       "step_id": 22
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000P1\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000P1",
+     "IfcPropertySet",
+     56,
+     {
+      "GlobalId": "0Props00000000000000P1",
+      "Name": "Pset_WallCommon",
+      "OwnerHistory__step": 5,
+      "id": "m:56",
+      "ifc_class": "IfcPropertySet",
+      "model_id": "m",
+      "step_id": 56
+     },
+     [
+      {
+       "attribute": "DEFINES_OCCURRENCE",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R3",
+       "step_id": 57
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertyBoundedValue",
+       "global_id": null,
+       "step_id": 54
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertyEnumeratedValue",
+       "global_id": null,
+       "step_id": 52
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertyListValue",
+       "global_id": null,
+       "step_id": 53
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 50
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 51
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 55
+      }
+     ],
+     [
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertyBoundedValue",
+       "global_id": null,
+       "step_id": 54
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertyEnumeratedValue",
+       "global_id": null,
+       "step_id": 52
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertyListValue",
+       "global_id": null,
+       "step_id": 53
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 50
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 51
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 55
+      },
+      {
+       "attribute": "RELATING_PROPERTY_DEFINITION",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R3",
+       "step_id": 57
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000P2\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000P2",
+     "IfcPropertySet",
+     60,
+     {
+      "GlobalId": "0Props00000000000000P2",
+      "Name": "Pset_WallCommon",
+      "OwnerHistory__step": 5,
+      "id": "m:60",
+      "ifc_class": "IfcPropertySet",
+      "model_id": "m",
+      "step_id": 60
+     },
+     [
+      {
+       "attribute": "DEFINES_TYPE",
+       "class": "IfcWallType",
+       "global_id": "0Props00000000000000T1",
+       "step_id": 32
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 62
+      },
+      {
+       "attribute": "HAS_PROPERTIES",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 63
+      }
+     ],
+     [
+      {
+       "attribute": "HAS_PROPERTY_SETS",
+       "class": "IfcWallType",
+       "global_id": "0Props00000000000000T1",
+       "step_id": 32
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 62
+      },
+      {
+       "attribute": "PART_OF_PSET",
+       "class": "IfcPropertySingleValue",
+       "global_id": null,
+       "step_id": 63
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000Q1\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000Q1",
+     "IfcElementQuantity",
+     59,
+     {
+      "GlobalId": "0Props00000000000000Q1",
+      "Name": "Qto_WallBaseQuantities",
+      "OwnerHistory__step": 5,
+      "id": "m:59",
+      "ifc_class": "IfcElementQuantity",
+      "model_id": "m",
+      "step_id": 59
+     },
+     [
+      {
+       "attribute": "DEFINES_OCCURRENCE",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R4",
+       "step_id": 61
+      },
+      {
+       "attribute": "QUANTITIES",
+       "class": "IfcQuantityLength",
+       "global_id": null,
+       "step_id": 58
+      }
+     ],
+     [
+      {
+       "attribute": "RELATING_PROPERTY_DEFINITION",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R4",
+       "step_id": 61
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000R1\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000R1",
+     "IfcRelDefinesByType",
+     33,
+     {
+      "GlobalId": "0Props00000000000000R1",
+      "OwnerHistory__step": 5,
+      "id": "m:33",
+      "ifc_class": "IfcRelDefinesByType",
+      "model_id": "m",
+      "step_id": 33
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W2",
+       "step_id": 35
+      },
+      {
+       "attribute": "RELATING_TYPE",
+       "class": "IfcWallType",
+       "global_id": "0Props00000000000000T1",
+       "step_id": 32
+      }
+     ],
+     [
+      {
+       "attribute": "IS_TYPED_BY",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "IS_TYPED_BY",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W2",
+       "step_id": 35
+      },
+      {
+       "attribute": "TYPES",
+       "class": "IfcWallType",
+       "global_id": "0Props00000000000000T1",
+       "step_id": 32
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000R2\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000R2",
+     "IfcRelContainedInSpatialStructure",
+     34,
+     {
+      "GlobalId": "0Props00000000000000R2",
+      "OwnerHistory__step": 5,
+      "id": "m:34",
+      "ifc_class": "IfcRelContainedInSpatialStructure",
+      "model_id": "m",
+      "step_id": 34
+     },
+     [
+      {
+       "attribute": "RELATED_ELEMENTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "RELATED_ELEMENTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W2",
+       "step_id": 35
+      },
+      {
+       "attribute": "RELATING_STRUCTURE",
+       "class": "IfcBuildingStorey",
+       "global_id": "0Props000000000000004F",
+       "step_id": 24
+      }
+     ],
+     [
+      {
+       "attribute": "CONTAINED_IN_STRUCTURE",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "CONTAINED_IN_STRUCTURE",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W2",
+       "step_id": 35
+      },
+      {
+       "attribute": "CONTAINS_ELEMENTS",
+       "class": "IfcBuildingStorey",
+       "global_id": "0Props000000000000004F",
+       "step_id": 24
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000R3\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000R3",
+     "IfcRelDefinesByProperties",
+     57,
+     {
+      "GlobalId": "0Props00000000000000R3",
+      "OwnerHistory__step": 5,
+      "id": "m:57",
+      "ifc_class": "IfcRelDefinesByProperties",
+      "model_id": "m",
+      "step_id": 57
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "RELATING_PROPERTY_DEFINITION",
+       "class": "IfcPropertySet",
+       "global_id": "0Props00000000000000P1",
+       "step_id": 56
+      }
+     ],
+     [
+      {
+       "attribute": "DEFINES_OCCURRENCE",
+       "class": "IfcPropertySet",
+       "global_id": "0Props00000000000000P1",
+       "step_id": 56
+      },
+      {
+       "attribute": "IS_DEFINED_BY",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000R4\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000R4",
+     "IfcRelDefinesByProperties",
+     61,
+     {
+      "GlobalId": "0Props00000000000000R4",
+      "OwnerHistory__step": 5,
+      "id": "m:61",
+      "ifc_class": "IfcRelDefinesByProperties",
+      "model_id": "m",
+      "step_id": 61
+     },
+     [
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      },
+      {
+       "attribute": "RELATING_PROPERTY_DEFINITION",
+       "class": "IfcElementQuantity",
+       "global_id": "0Props00000000000000Q1",
+       "step_id": 59
+      }
+     ],
+     [
+      {
+       "attribute": "DEFINES_OCCURRENCE",
+       "class": "IfcElementQuantity",
+       "global_id": "0Props00000000000000Q1",
+       "step_id": 59
+      },
+      {
+       "attribute": "IS_DEFINED_BY",
+       "class": "IfcWall",
+       "global_id": "0Props00000000000000W1",
+       "step_id": 30
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000T1\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000T1",
+     "IfcWallType",
+     32,
+     {
+      "GlobalId": "0Props00000000000000T1",
+      "Name": "Wall type",
+      "OwnerHistory__step": 5,
+      "PredefinedType": "STANDARD",
+      "id": "m:32",
+      "ifc_class": "IfcWallType",
+      "model_id": "m",
+      "step_id": 32
+     },
+     [
+      {
+       "attribute": "HAS_PROPERTY_SETS",
+       "class": "IfcPropertySet",
+       "global_id": "0Props00000000000000P2",
+       "step_id": 60
+      },
+      {
+       "attribute": "TYPES",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      }
+     ],
+     [
+      {
+       "attribute": "DEFINES_TYPE",
+       "class": "IfcPropertySet",
+       "global_id": "0Props00000000000000P2",
+       "step_id": 60
+      },
+      {
+       "attribute": "RELATING_TYPE",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000W1\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     30,
+     {
+      "GlobalId": "0Props00000000000000W1",
+      "Name": "Wall A",
+      "OwnerHistory__step": 5,
+      "PredefinedType": "STANDARD",
+      "id": "m:30",
+      "ifc_class": "IfcWall",
+      "model_id": "m",
+      "step_id": 30
+     },
+     [
+      {
+       "attribute": "CONTAINED_IN_STRUCTURE",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      },
+      {
+       "attribute": "IS_DEFINED_BY",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R3",
+       "step_id": 57
+      },
+      {
+       "attribute": "IS_DEFINED_BY",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R4",
+       "step_id": 61
+      },
+      {
+       "attribute": "IS_TYPED_BY",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      },
+      {
+       "attribute": "OBJECT_PLACEMENT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 31
+      }
+     ],
+     [
+      {
+       "attribute": "PLACES_OBJECT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 31
+      },
+      {
+       "attribute": "RELATED_ELEMENTS",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R3",
+       "step_id": 57
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelDefinesByProperties",
+       "global_id": "0Props00000000000000R4",
+       "step_id": 61
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"entity\", {\"global_id\": \"0Props00000000000000W2\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "step_id",
+    "attributes",
+    "references",
+    "referenced_by"
+   ],
+   "name": "entity",
+   "rows": [
+    [
+     "0Props00000000000000W2",
+     "IfcWall",
+     35,
+     {
+      "GlobalId": "0Props00000000000000W2",
+      "Name": "Wall B",
+      "OwnerHistory__step": 5,
+      "PredefinedType": "STANDARD",
+      "id": "m:35",
+      "ifc_class": "IfcWall",
+      "model_id": "m",
+      "step_id": 35
+     },
+     [
+      {
+       "attribute": "CONTAINED_IN_STRUCTURE",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      },
+      {
+       "attribute": "IS_TYPED_BY",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      },
+      {
+       "attribute": "OBJECT_PLACEMENT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 36
+      }
+     ],
+     [
+      {
+       "attribute": "PLACES_OBJECT",
+       "class": "IfcLocalPlacement",
+       "global_id": null,
+       "step_id": 36
+      },
+      {
+       "attribute": "RELATED_ELEMENTS",
+       "class": "IfcRelContainedInSpatialStructure",
+       "global_id": "0Props00000000000000R2",
+       "step_id": 34
+      },
+      {
+       "attribute": "RELATED_OBJECTS",
+       "class": "IfcRelDefinesByType",
+       "global_id": "0Props00000000000000R1",
+       "step_id": 33
+      }
+     ]
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"materials\", {\"class\": \"IfcWall\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "materials"
+   ],
+   "name": "materials",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     []
+    ],
+    [
+     "0Props00000000000000W2",
+     "IfcWall",
+     "Wall B",
+     []
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"materials\", {}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "materials"
+   ],
+   "name": "materials",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     []
+    ],
+    [
+     "0Props00000000000000W2",
+     "IfcWall",
+     "Wall B",
+     []
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"AcousticRating\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"FireRating\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     "EI 60",
+     "IFCLABEL"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"IsExternal\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     true,
+     "IFCBOOLEAN"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"LayerThicknesses\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"Reference\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     null,
+     null
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"Status\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"class\": \"IfcWall\", \"property\": \"Temperature\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"AcousticRating\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"FireRating\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     "EI 60",
+     "IFCLABEL"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"IsExternal\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     true,
+     "IFCBOOLEAN"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"LayerThicknesses\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"Reference\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [
+    [
+     "0Props00000000000000W1",
+     "IfcWall",
+     "Wall A",
+     null,
+     null
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"Status\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"property\", {\"property\": \"Temperature\", \"pset\": \"Pset_WallCommon\"}]": {
+   "columns": [
+    "global_id",
+    "class",
+    "name",
+    "value",
+    "type"
+   ],
+   "name": "property",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"site\", {}]": {
+   "columns": [
+    "global_id",
+    "name",
+    "ref_latitude",
+    "ref_longitude",
+    "ref_elevation",
+    "latitude",
+    "longitude",
+    "crs",
+    "vertical_datum",
+    "eastings",
+    "northings",
+    "orthogonal_height",
+    "x_axis_abscissa",
+    "x_axis_ordinate",
+    "scale"
+   ],
+   "name": "site",
+   "rows": [
+    [
+     "0Props000000000000002S",
+     "Site",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"spaces\", {}]": {
+   "columns": [
+    "global_id",
+    "name",
+    "long_name",
+    "storey",
+    "net_floor_area",
+    "gross_floor_area"
+   ],
+   "name": "spaces",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"storeys\", {}]": {
+   "columns": [
+    "global_id",
+    "name",
+    "elevation",
+    "elevation_m",
+    "elevation_source",
+    "elements",
+    "spaces"
+   ],
+   "name": "storeys",
+   "rows": [
+    [
+     "0Props000000000000004F",
+     "Floor",
+     0.0,
+     0.0,
+     "attribute",
+     2,
+     0
+    ]
+   ],
+   "truncated": false
+  }
+ },
+ "records": [
+  "{\"ifc_header\": \"[[\\\"FILE_DESCRIPTION\\\", [[\\\"ViewDefinition [ReferenceView]\\\"], \\\"2;1\\\"]], [\\\"FILE_NAME\\\", [\\\"properties.ifc\\\", \\\"2026-12-06T00:00:00\\\", [\\\"\\\"], [\\\"\\\"], \\\"IFC-DB tests\\\", \\\"IFC-DB tests\\\", \\\"\\\"]], [\\\"FILE_SCHEMA\\\", [[\\\"IFC4\\\"]]]]\", \"schema\": \"IFC4\"}",
+  "{\"props\": {\"FamilyName\": \"Tester\", \"id\": \"m:1\", \"ifc_class\": \"IfcPerson\", \"model_id\": \"m\", \"step_id\": 1}, \"references\": [], \"step\": 1}",
+  "{\"props\": {\"Name\": \"IFC-DB tests\", \"id\": \"m:2\", \"ifc_class\": \"IfcOrganization\", \"model_id\": \"m\", \"step_id\": 2}, \"references\": [], \"step\": 2}",
+  "{\"props\": {\"id\": \"m:3\", \"ifc_class\": \"IfcPersonAndOrganization\", \"model_id\": \"m\", \"step_id\": 3}, \"references\": [[\"THE_ORGANIZATION\", 0, 2], [\"THE_PERSON\", 0, 1]], \"step\": 3}",
+  "{\"props\": {\"ApplicationFullName\": \"IFC-DB tests\", \"ApplicationIdentifier\": \"ifcdb-tests\", \"Version\": \"1\", \"id\": \"m:4\", \"ifc_class\": \"IfcApplication\", \"model_id\": \"m\", \"step_id\": 4}, \"references\": [[\"APPLICATION_DEVELOPER\", 0, 2]], \"step\": 4}",
+  "{\"props\": {\"ChangeAction\": \"ADDED\", \"CreationDate\": 1765065600, \"id\": \"m:5\", \"ifc_class\": \"IfcOwnerHistory\", \"model_id\": \"m\", \"step_id\": 5}, \"references\": [[\"OWNING_APPLICATION\", 0, 4], [\"OWNING_USER\", 0, 3]], \"step\": 5}",
+  "{\"props\": {\"Name\": \"METRE\", \"UnitType\": \"LENGTHUNIT\", \"id\": \"m:6\", \"ifc_class\": \"IfcSIUnit\", \"model_id\": \"m\", \"step_id\": 6}, \"references\": [], \"step\": 6}",
+  "{\"props\": {\"id\": \"m:7\", \"ifc_class\": \"IfcUnitAssignment\", \"model_id\": \"m\", \"step_id\": 7}, \"references\": [[\"UNITS\", 0, 6]], \"step\": 7}",
+  "{\"props\": {\"Coordinates\": [0.0, 0.0, 0.0], \"id\": \"m:8\", \"ifc_class\": \"IfcCartesianPoint\", \"model_id\": \"m\", \"step_id\": 8}, \"references\": [], \"step\": 8}",
+  "{\"props\": {\"id\": \"m:9\", \"ifc_class\": \"IfcAxis2Placement3D\", \"model_id\": \"m\", \"step_id\": 9}, \"references\": [[\"LOCATION\", 0, 8]], \"step\": 9}",
+  "{\"props\": {\"ContextType\": \"Model\", \"CoordinateSpaceDimension\": 3, \"Precision\": 1e-05, \"id\": \"m:10\", \"ifc_class\": \"IfcGeometricRepresentationContext\", \"model_id\": \"m\", \"step_id\": 10}, \"references\": [[\"WORLD_COORDINATE_SYSTEM\", 0, 9]], \"step\": 10}",
+  "{\"props\": {\"GlobalId\": \"0Props000000000000001P\", \"Name\": \"Properties\", \"id\": \"m:12\", \"ifc_class\": \"IfcProject\", \"model_id\": \"m\", \"step_id\": 12}, \"references\": [[\"OWNER_HISTORY\", 0, 5], [\"REPRESENTATION_CONTEXTS\", 0, 10], [\"UNITS_IN_CONTEXT\", 0, 7]], \"step\": 12}",
+  "{\"props\": {\"CompositionType\": \"ELEMENT\", \"GlobalId\": \"0Props000000000000002S\", \"Name\": \"Site\", \"OwnerHistory__step\": 5, \"id\": \"m:20\", \"ifc_class\": \"IfcSite\", \"model_id\": \"m\", \"step_id\": 20}, \"references\": [[\"OBJECT_PLACEMENT\", 0, 21]], \"step\": 20}",
+  "{\"props\": {\"id\": \"m:21\", \"ifc_class\": \"IfcLocalPlacement\", \"model_id\": \"m\", \"step_id\": 21}, \"references\": [[\"RELATIVE_PLACEMENT\", 0, 9]], \"step\": 21}",
+  "{\"props\": {\"CompositionType\": \"ELEMENT\", \"GlobalId\": \"0Props000000000000003B\", \"Name\": \"Building\", \"OwnerHistory__step\": 5, \"id\": \"m:22\", \"ifc_class\": \"IfcBuilding\", \"model_id\": \"m\", \"step_id\": 22}, \"references\": [[\"OBJECT_PLACEMENT\", 0, 23]], \"step\": 22}",
+  "{\"props\": {\"id\": \"m:23\", \"ifc_class\": \"IfcLocalPlacement\", \"model_id\": \"m\", \"step_id\": 23}, \"references\": [[\"PLACEMENT_REL_TO\", 0, 21], [\"RELATIVE_PLACEMENT\", 0, 9]], \"step\": 23}",
+  "{\"props\": {\"CompositionType\": \"ELEMENT\", \"Elevation\": 0.0, \"GlobalId\": \"0Props000000000000004F\", \"Name\": \"Floor\", \"OwnerHistory__step\": 5, \"elevation_m\": 0.0, \"elevation_source\": \"attribute\", \"id\": \"m:24\", \"ifc_class\": \"IfcBuildingStorey\", \"model_id\": \"m\", \"step_id\": 24}, \"references\": [[\"OBJECT_PLACEMENT\", 0, 25]], \"step\": 24}",
+  "{\"props\": {\"id\": \"m:25\", \"ifc_class\": \"IfcLocalPlacement\", \"model_id\": \"m\", \"step_id\": 25}, \"references\": [[\"PLACEMENT_REL_TO\", 0, 23], [\"RELATIVE_PLACEMENT\", 0, 9]], \"step\": 25}",
+  "{\"props\": {\"GlobalId\": \"0Props000000000000005A\", \"OwnerHistory__step\": 5, \"id\": \"m:26\", \"ifc_class\": \"IfcRelAggregates\", \"model_id\": \"m\", \"step_id\": 26}, \"references\": [[\"RELATED_OBJECTS\", 0, 20], [\"RELATING_OBJECT\", 0, 12]], \"step\": 26}",
+  "{\"props\": {\"GlobalId\": \"0Props000000000000006A\", \"OwnerHistory__step\": 5, \"id\": \"m:27\", \"ifc_class\": \"IfcRelAggregates\", \"model_id\": \"m\", \"step_id\": 27}, \"references\": [[\"RELATED_OBJECTS\", 0, 22], [\"RELATING_OBJECT\", 0, 20]], \"step\": 27}",
+  "{\"props\": {\"GlobalId\": \"0Props000000000000007A\", \"OwnerHistory__step\": 5, \"id\": \"m:28\", \"ifc_class\": \"IfcRelAggregates\", \"model_id\": \"m\", \"step_id\": 28}, \"references\": [[\"RELATED_OBJECTS\", 0, 24], [\"RELATING_OBJECT\", 0, 22]], \"step\": 28}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000W1\", \"Name\": \"Wall A\", \"OwnerHistory__step\": 5, \"PredefinedType\": \"STANDARD\", \"id\": \"m:30\", \"ifc_class\": \"IfcWall\", \"model_id\": \"m\", \"step_id\": 30}, \"references\": [[\"OBJECT_PLACEMENT\", 0, 31]], \"step\": 30}",
+  "{\"props\": {\"id\": \"m:31\", \"ifc_class\": \"IfcLocalPlacement\", \"model_id\": \"m\", \"step_id\": 31}, \"references\": [[\"PLACEMENT_REL_TO\", 0, 25], [\"RELATIVE_PLACEMENT\", 0, 9]], \"step\": 31}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000T1\", \"Name\": \"Wall type\", \"OwnerHistory__step\": 5, \"PredefinedType\": \"STANDARD\", \"id\": \"m:32\", \"ifc_class\": \"IfcWallType\", \"model_id\": \"m\", \"step_id\": 32}, \"references\": [[\"HAS_PROPERTY_SETS\", 0, 60]], \"step\": 32}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000R1\", \"OwnerHistory__step\": 5, \"id\": \"m:33\", \"ifc_class\": \"IfcRelDefinesByType\", \"model_id\": \"m\", \"step_id\": 33}, \"references\": [[\"RELATED_OBJECTS\", 0, 30], [\"RELATED_OBJECTS\", 1, 35], [\"RELATING_TYPE\", 0, 32]], \"step\": 33}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000R2\", \"OwnerHistory__step\": 5, \"id\": \"m:34\", \"ifc_class\": \"IfcRelContainedInSpatialStructure\", \"model_id\": \"m\", \"step_id\": 34}, \"references\": [[\"RELATED_ELEMENTS\", 0, 30], [\"RELATED_ELEMENTS\", 1, 35], [\"RELATING_STRUCTURE\", 0, 24]], \"step\": 34}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000W2\", \"Name\": \"Wall B\", \"OwnerHistory__step\": 5, \"PredefinedType\": \"STANDARD\", \"id\": \"m:35\", \"ifc_class\": \"IfcWall\", \"model_id\": \"m\", \"step_id\": 35}, \"references\": [[\"OBJECT_PLACEMENT\", 0, 36]], \"step\": 35}",
+  "{\"props\": {\"id\": \"m:36\", \"ifc_class\": \"IfcLocalPlacement\", \"model_id\": \"m\", \"step_id\": 36}, \"references\": [[\"PLACEMENT_REL_TO\", 0, 25], [\"RELATIVE_PLACEMENT\", 0, 9]], \"step\": 36}",
+  "{\"props\": {\"Name\": \"IsExternal\", \"NominalValue\": true, \"NominalValue__type\": \"IFCBOOLEAN\", \"id\": \"m:50\", \"ifc_class\": \"IfcPropertySingleValue\", \"model_id\": \"m\", \"step_id\": 50}, \"references\": [], \"step\": 50}",
+  "{\"props\": {\"Name\": \"FireRating\", \"NominalValue\": \"EI 60\", \"NominalValue__type\": \"IFCLABEL\", \"id\": \"m:51\", \"ifc_class\": \"IfcPropertySingleValue\", \"model_id\": \"m\", \"step_id\": 51}, \"references\": [], \"step\": 51}",
+  "{\"props\": {\"EnumerationValues\": \"[{\\\"t\\\": \\\"IFCLABEL\\\", \\\"v\\\": [\\\"NEW\\\"]}, {\\\"t\\\": \\\"IFCLABEL\\\", \\\"v\\\": [\\\"TEMPORARY\\\"]}]\", \"EnumerationValues__type\": \"$json\", \"Name\": \"Status\", \"id\": \"m:52\", \"ifc_class\": \"IfcPropertyEnumeratedValue\", \"model_id\": \"m\", \"step_id\": 52}, \"references\": [], \"step\": 52}",
+  "{\"props\": {\"ListValues\": \"[{\\\"t\\\": \\\"IFCLENGTHMEASURE\\\", \\\"v\\\": [0.1]}, {\\\"t\\\": \\\"IFCLENGTHMEASURE\\\", \\\"v\\\": [0.25]}]\", \"ListValues__type\": \"$json\", \"Name\": \"LayerThicknesses\", \"id\": \"m:53\", \"ifc_class\": \"IfcPropertyListValue\", \"model_id\": \"m\", \"step_id\": 53}, \"references\": [], \"step\": 53}",
+  "{\"props\": {\"LowerBoundValue\": 270.0, \"LowerBoundValue__type\": \"IFCTHERMODYNAMICTEMPERATUREMEASURE\", \"Name\": \"Temperature\", \"UpperBoundValue\": 300.0, \"UpperBoundValue__type\": \"IFCTHERMODYNAMICTEMPERATUREMEASURE\", \"id\": \"m:54\", \"ifc_class\": \"IfcPropertyBoundedValue\", \"model_id\": \"m\", \"step_id\": 54}, \"references\": [], \"step\": 54}",
+  "{\"props\": {\"Name\": \"Reference\", \"id\": \"m:55\", \"ifc_class\": \"IfcPropertySingleValue\", \"model_id\": \"m\", \"step_id\": 55}, \"references\": [], \"step\": 55}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000P1\", \"Name\": \"Pset_WallCommon\", \"OwnerHistory__step\": 5, \"id\": \"m:56\", \"ifc_class\": \"IfcPropertySet\", \"model_id\": \"m\", \"step_id\": 56}, \"references\": [[\"HAS_PROPERTIES\", 0, 50], [\"HAS_PROPERTIES\", 1, 51], [\"HAS_PROPERTIES\", 2, 52], [\"HAS_PROPERTIES\", 3, 53], [\"HAS_PROPERTIES\", 4, 54], [\"HAS_PROPERTIES\", 5, 55]], \"step\": 56}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000R3\", \"OwnerHistory__step\": 5, \"id\": \"m:57\", \"ifc_class\": \"IfcRelDefinesByProperties\", \"model_id\": \"m\", \"step_id\": 57}, \"references\": [[\"RELATED_OBJECTS\", 0, 30], [\"RELATING_PROPERTY_DEFINITION\", 0, 56]], \"step\": 57}",
+  "{\"props\": {\"LengthValue\": 5.0, \"Name\": \"Length\", \"id\": \"m:58\", \"ifc_class\": \"IfcQuantityLength\", \"model_id\": \"m\", \"step_id\": 58}, \"references\": [], \"step\": 58}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000Q1\", \"Name\": \"Qto_WallBaseQuantities\", \"OwnerHistory__step\": 5, \"id\": \"m:59\", \"ifc_class\": \"IfcElementQuantity\", \"model_id\": \"m\", \"step_id\": 59}, \"references\": [[\"QUANTITIES\", 0, 58]], \"step\": 59}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000P2\", \"Name\": \"Pset_WallCommon\", \"OwnerHistory__step\": 5, \"id\": \"m:60\", \"ifc_class\": \"IfcPropertySet\", \"model_id\": \"m\", \"step_id\": 60}, \"references\": [[\"HAS_PROPERTIES\", 0, 62], [\"HAS_PROPERTIES\", 1, 63]], \"step\": 60}",
+  "{\"props\": {\"GlobalId\": \"0Props00000000000000R4\", \"OwnerHistory__step\": 5, \"id\": \"m:61\", \"ifc_class\": \"IfcRelDefinesByProperties\", \"model_id\": \"m\", \"step_id\": 61}, \"references\": [[\"RELATED_OBJECTS\", 0, 30], [\"RELATING_PROPERTY_DEFINITION\", 0, 59]], \"step\": 61}",
+  "{\"props\": {\"Name\": \"AcousticRating\", \"NominalValue\": \"R 45\", \"NominalValue__type\": \"IFCLABEL\", \"id\": \"m:62\", \"ifc_class\": \"IfcPropertySingleValue\", \"model_id\": \"m\", \"step_id\": 62}, \"references\": [], \"step\": 62}",
+  "{\"props\": {\"Name\": \"FireRating\", \"NominalValue\": \"EI 30\", \"NominalValue__type\": \"IFCLABEL\", \"id\": \"m:63\", \"ifc_class\": \"IfcPropertySingleValue\", \"model_id\": \"m\", \"step_id\": 63}, \"references\": [], \"step\": 63}"
+ ],
+ "unreachable": []
+}

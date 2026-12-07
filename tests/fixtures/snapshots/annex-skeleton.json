@@ -1416,6 +1416,214 @@
    ],
    "truncated": false
   },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000001\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000002\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000003\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000004\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000005\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000006\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000007\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000008\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000011\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000020\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [
+    [
+     "Pset_WallCommon",
+     "IsExternal",
+     true,
+     "IFCBOOLEAN",
+     "occurrence"
+    ]
+   ],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000021\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000030\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000031\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000032\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Annex0000000000000033\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [],
+   "truncated": false
+  },
+  "[\"element-properties\", {\"global_id\": \"0Spatial00000000000010\"}]": {
+   "columns": [
+    "pset",
+    "property",
+    "value",
+    "type",
+    "source"
+   ],
+   "name": "element-properties",
+   "rows": [
+    [
+     "Pset_WallCommon",
+     "IsExternal",
+     true,
+     "IFCBOOLEAN",
+     "occurrence"
+    ]
+   ],
+   "truncated": false
+  },
   "[\"elements\", {\"class\": \"IfcProduct\"}]": {
    "columns": [
     "global_id",

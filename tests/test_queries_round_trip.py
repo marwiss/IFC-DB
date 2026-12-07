@@ -127,3 +127,25 @@ async def test_a_storey_without_elevation_is_placed_by_its_placement(graph: Any,
     back = tmp_path / "back.ifc"
     await export_file(graph, "storeys", back)
     assert compare_files(source, back).identical, "the derived heights are not written to the file"
+
+
+async def test_every_property_of_an_element_from_its_own_sets_and_its_type(graph: Any) -> None:
+    await import_file(graph, FIXTURES_DIR / "properties.ifc", "props")
+    found = [
+        (row["pset"], row["property"], row["value"], row["type"], row["source"])
+        for row in await ask(graph, "props", "element-properties", global_id="0Props00000000000000W1")
+    ]
+    assert found == [
+        ("Pset_WallCommon", "IsExternal", True, "IFCBOOLEAN", "occurrence"),
+        ("Pset_WallCommon", "FireRating", "EI 60", "IFCLABEL", "occurrence"),
+        ("Pset_WallCommon", "Status", ["NEW", "TEMPORARY"], "IFCLABEL", "occurrence"),
+        ("Pset_WallCommon", "LayerThicknesses", [0.1, 0.25], "IFCLENGTHMEASURE", "occurrence"),
+        ("Pset_WallCommon", "Temperature", None, None, "occurrence"),
+        ("Pset_WallCommon", "Reference", None, None, "occurrence"),
+        ("Pset_WallCommon", "AcousticRating", "R 45", "IFCLABEL", "type"),
+        ("Pset_WallCommon", "FireRating", "EI 30", "IFCLABEL", "type"),
+    ], "in the order of the set, the occurrence's first; a quantity set is no property set"
+    other = await ask(graph, "props", "element-properties", global_id="0Props00000000000000W2")
+    assert [(row["property"], row["source"]) for row in other] == [("AcousticRating", "type"), ("FireRating", "type")]
+    assert await ask(graph, "props", "element-properties", global_id="0Props000000000000004F") == []
+    assert await ask(graph, "props", "element-properties", global_id="0000000000000000000000") == []
