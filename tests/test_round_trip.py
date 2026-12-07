@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,18 @@ async def test_a_model_comes_back_identical(graph: Any, form: str, tmp_path: Pat
     assert written == len(StepFile(MODEL.read_bytes())), "every instance, the nodes' and the blocks'"
     comparison = compare_files(MODEL, target)
     assert comparison.identical, comparison.to_dict() if hasattr(comparison, "to_dict") else comparison
+
+
+@pytest.mark.parametrize("fixture", sorted(path.name for path in FIXTURES_DIR.glob("*.ifc")))
+async def test_a_file_the_library_wrote_comes_back_byte_for_byte(graph: Any, fixture: str, tmp_path: Path) -> None:
+    """What the library writes is its own text, so the next round trip gives the same bytes and the same SHA-256."""
+    first, second = tmp_path / "first.ifc", tmp_path / "second.ifc"
+    await import_file(graph, FIXTURES_DIR / fixture, "a")
+    await export_file(graph, "a", first)
+    await import_file(graph, first, "b")
+    await export_file(graph, "b", second)
+    assert second.read_bytes() == first.read_bytes()
+    assert hashlib.sha256(second.read_bytes()).hexdigest() == hashlib.sha256(first.read_bytes()).hexdigest()
 
 
 async def test_every_instance_keeps_its_step_id_and_the_graph_answers_queries(graph: Any) -> None:
