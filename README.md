@@ -38,7 +38,8 @@ rules and IDS.
   [Neo4j and Memgraph](#neo4j-and-memgraph),
   [Grafeo](#grafeo-experimental),
   [PostgreSQL](#postgresql-experimental),
-  [IFC5](#ifc5-experimental)
+  [IFC5](#ifc5-experimental),
+  [in JavaScript](#in-javascript)
 - [Measurements](#measurements)
 - [Reference](#reference): the functions and the command lines
 - [Background](#background), [Licence](#licence), [References](#references)
@@ -985,6 +986,73 @@ import that is not pinned is a warning, and so is an attribute without a schema
 while such an import is there. buildingSMART's examples "Hello Wall" and the
 georeferenced bridge deck give no issue.
 
+## In JavaScript
+
+**In short:** the graph a file becomes, the path to an instance and the comparison
+of two files also run in JavaScript, in a browser or in Node, with no server and
+the same answers as the Python.
+
+**In detail:**
+
+`js/ifc-db.js` is a twin of those parts of the package, so that an app in the
+browser can make the graph itself and it cannot drift from the server's:
+
+| Function | Gives what this gives in Python |
+|---|---|
+| `IfcDb.records(bytes, options)` | `convert_lossless`, record for record and in the same order |
+| `IfcDb.graph(bytes, options)` | the graph `import_records` writes of those records: `{model, nodes, edges, blocks}` |
+| `IfcDb.resolve(graph, globalId, path)`, `IfcDb.canonicalPath(graph, step)` and `IfcDb.unreachable(graph)` | `ifc_db.paths`, on that graph |
+| `IfcDb.compare(first, second)` | `compare` in `ifc_db.equivalence`, without geometry |
+
+The options are `form` (`skeleton`, the default, `nodes` or `blocks`), `modelId`
+(`model`) and `maxEntities`. A node is `{id, labels, props}`, with the labels
+`Entity` and its class with its supertypes and the properties `id`, `step_id` and
+`model_id`, as in the database; an edge is `{source, target, type, props}`, with
+`position` in `props` for a reference.
+
+It reads STEP itself, as `ifc_db.step` does, and knows IFC2X3, IFC4 and
+IFC4X3_ADD2 from `js/ifc-db-tables.js` (317 KB), which `js/make_tables.py` writes
+from IfcOpenShell's schema tables; a test says when they are no longer those of the
+IfcOpenShell installed. It is plain ES2022, with no dependencies and no
+build step. In Node: `require('./js/ifc-db.js')`. In a browser, or in a worker
+with `importScripts`, the two files are classic scripts, the tables first, and
+the second one sets `IfcDb`. A file is given as a `Uint8Array` or an `ArrayBuffer`.
+
+```js
+const IfcDb = require('./js/ifc-db.js');
+const graph = IfcDb.graph(fs.readFileSync('spatial.ifc'), { modelId: 'm' });
+IfcDb.canonicalPath(graph, 41);
+// {global_id: '0Spatial00000000000010',
+//  path: 'Representation.Representations.Items.StyledByItem[0].Styles.Styles.SurfaceColour'}
+IfcDb.compare(fs.readFileSync('a.ifc'), fs.readFileSync('b.ifc')).same_model;
+```
+
+Where JavaScript differs:
+
+- It has one kind of number. A node's `floats` names the properties that hold
+  REALs, so that `1.0` is not taken for the INTEGER `1`; `exact: true` keeps them as
+  `IfcDb.PyFloat` instead. An INTEGER beyond 2^53 is a `BigInt`, and a file with a
+  STEP id beyond 2^53 is refused.
+- A block holds its instances as STEP text in `statements`. The option
+  `encodeBlock` gives it a `text` as Python's: in Node, deflate it with `zlib`
+  at level 6 and encode it in base64. The bytes can differ from Python's, but
+  they decode to the same text.
+- Where two files are not the same model because an instance has no partner in
+  the other, the instance named can be another of those without one, for Python
+  picks by the order of its sets. The answer is the same.
+- The height of a storey placed through rotations is summed as Python 3.12 and
+  later sum, and can differ in the last bit from Python 3.11.
+
+`tests/test_js_twin.py` runs the twin in Node on every fixture and a file with
+every kind of value, in all three forms: 3,885 records line by line, the graph
+node by node and edge by edge, and against the snapshots of what Neo4j holds, the
+path of 1,875 instances, where 11,091 other paths lead or what error they give,
+and 143 pairs of files compared. Without Node the test is skipped.
+
+On a file of 99,200 instances (6.9 MB, a fixture 400 times over), Node 24 made the
+graph in 1.0 s and found what no path reaches in 0.6 s. Compared with a copy of
+itself with other ids and the other order, it took 2.8 s, and Python 6.3 s.
+
 ## Measurements
 
 **In short:** what was tried, on which real models, and how large and fast it was.
@@ -1075,6 +1143,7 @@ POSIX and 5 million instances, unless others are given.
 | Check IFC5 files against their schemas | `check_ifcx([paths], schemas=dir)` in `ifc_db.ifcx_check` |
 | Write a change as an IFC5 layer | `export_ifcx_overlay(graph, base_model_id, model_id, path)` in `ifc_db.ifcx` |
 | Compare two files | `compare_files(first, second)` in `ifc_db.equivalence` |
+| Do the conversion, the paths or the comparison in JavaScript | `records`, `graph`, `resolve`, `canonicalPath`, `unreachable` and `compare` in `js/ifc-db.js` |
 | Check against IDS | `check_ids(path, [ids_paths])` in `ifc_db.files` |
 
 The command lines, each in a process of its own:
