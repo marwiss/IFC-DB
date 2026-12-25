@@ -1,5 +1,7 @@
 # IFC-DB
 
+**Repositories about IFC:** [Dataregium](https://github.com/marwiss/Dataregium) · [Dataspatium](https://github.com/marwiss/Dataspatium) · [IFC-3Way-Merge](https://github.com/marwiss/IFC-3Way-Merge) · **IFC-DB** · [IFC-Examples](https://github.com/marwiss/IFC-Examples) · [IFC-Model-Ops](https://github.com/marwiss/IFC-Model-Ops) · [IFC-Schema-Viewer](https://github.com/marwiss/IFC-Schema-Viewer)
+
 IFC-DB puts a building model into a graph database and gets it back out again,
 without losing anything. An IFC file goes in, and the same model comes out. A change
 made in the database shows up in the file.
