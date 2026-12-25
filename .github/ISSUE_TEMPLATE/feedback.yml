@@ -1,0 +1,54 @@
+# One form for faults, suggestions and wishes. The ids are used by links that open the form filled in.
+name: Fault, suggestion or wish / Fel, förslag eller önskemål
+description: Written by a person or an AI, in English or Swedish. IFC files can be attached as a ZIP file.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everything here is public. Share only what you have the right to share, and no personal data. Security problems are reported privately instead: choose Security problem on the page before this.
+
+        *Allt här är offentligt. Dela bara det du har rätt att dela, och inga personuppgifter. Säkerhetsproblem rapporteras i stället privat: välj Säkerhetsproblem på sidan före den här.*
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about? / Vad gäller det?
+      options:
+        - Fault / Fel
+        - Suggestion / Förslag
+        - Wish / Önskemål
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description / Beskrivning
+      description: For a fault, say what you did, what happened and what you expected. / Vid ett fel, säg vad du gjorde, vad som hände och vad du väntade dig.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The version or commit, and your browser or Python version if it matters. / Versionen eller commiten, och din webbläsare eller Pythonversion om det har betydelse.
+      placeholder: 1.0.0, Python 3.13
+  - type: upload
+    id: files
+    attributes:
+      label: Files / Filer
+      description: Pictures and files. Put IFC files in a ZIP file first, at most 25 MB. / Bilder och filer. Lägg IFC-filer i en ZIP-fil först, högst 25 MB.
+  - type: input
+    id: links
+    attributes:
+      label: Link to larger files / Länk till större filer
+      description: Any place you control where the file can be downloaded without an account. Anyone can follow the link, and you can remove the file afterwards. / En plats som du själv råder över, där filen kan laddas ner utan konto. Alla kan följa länken, och du kan ta bort filen efteråt.
+      placeholder: https://
+  - type: dropdown
+    id: author
+    attributes:
+      label: Written by / Skrivet av
+      options:
+        - A person / En människa
+        - An AI / En AI
+        - A person with the help of an AI / En människa med hjälp av AI
+    validations:
+      required: true
