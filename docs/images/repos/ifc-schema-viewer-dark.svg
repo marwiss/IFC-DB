@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 185 36" width="185" height="36" role="img" aria-label="IFC-Schema-Viewer">
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later. Drawn by tools/readme_art.py in Dataspatium. -->
+  <rect x="1" y="1" width="183" height="34" rx="9" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <g transform="translate(7 7) scale(.2895)"><rect width="76" height="76" rx="17" fill="#2b6cb0"/><g transform="translate(9.5 9.5) scale(2.375)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="6" rx="1.5"/><rect x="2.5" y="15.5" width="7" height="6" rx="1.5"/><rect x="14.5" y="15.5" width="7" height="6" rx="1.5"/><path d="M12 8.500V12M6 15.500V12h12v3.5"/></g></g>
+  <text x="37" y="23.5" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" textLength="135" lengthAdjust="spacingAndGlyphs" fill="#e6e9ee">IFC-Schema-Viewer</text>
+</svg>
