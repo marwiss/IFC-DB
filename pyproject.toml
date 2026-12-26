@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Lossless round-tripping between IFC STEP files and labelled property graphs in Neo4j and Memgraph"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 # The graph side needs nothing: the STEP reader, the lossless form, importing and exporting records, deleting a model and
 # the packed reports. What converts, writes and checks files runs in workers, and comes with the extra ifcopenshell.

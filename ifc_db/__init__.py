@@ -6,3 +6,6 @@ Start with :func:`ifc_db.files.import_file` and :func:`ifc_db.files.export_file`
 """
 
 __version__ = "1.0.0"
+
+# What every work that contains IFC-DB shows its users (NOTICE; the licence's additional terms, in the README).
+ATTRIBUTION = "Uses IFC-DB, https://github.com/marwiss/IFC-DB, licensed under AGPL-3.0-or-later."

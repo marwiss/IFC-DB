@@ -1213,7 +1213,24 @@ in more kinds of database.
 
 IFC-DB is free software under the GNU Affero General Public License, version 3
 or later, in [LICENSE](LICENSE). It is the licence of Dataregium, where the code
-was written.
+was written. It has the additional terms below, given under section 7 of that
+licence. They are part of the licence of every copy and must be kept with it.
+
+### Attribution (section 7 b)
+
+Every work that contains IFC-DB or a part of it, modified or not, must show its users this attribution
+([NOTICE](NOTICE)):
+
+> Uses IFC-DB, https://github.com/marwiss/IFC-DB, licensed under AGPL-3.0-or-later.
+
+- The link must be one that the user can follow or copy.
+- The attribution must be shown where the users of the work read about it: in an About or credits view, on a licence page, in the
+  Appropriate Legal Notices of an interactive user interface (section 0 of the licence), or, for a command-line program, in the
+  output of its version or help option. A notice only in source code, in a repository or in files that the users do not see is not
+  enough.
+- A modified version also says that it is modified.
+
+A Python program can show the line as `ifc_db.ATTRIBUTION`.
 
 ## References
 

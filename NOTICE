@@ -1,0 +1,7 @@
+Uses IFC-DB, https://github.com/marwiss/IFC-DB, licensed under AGPL-3.0-or-later.
+
+Additional terms under section 7 of the GNU Affero General Public License (see README.md, "Licence"):
+every work that contains IFC-DB or a part of it, modified or not, must show this attribution, with a link that the user
+can follow or copy, where its users read about it (an About or credits view, a licence page, the Appropriate Legal Notices of
+an interactive user interface, or a command-line program's version or help output). A notice only in source code, in a
+repository or in files that the users do not see is not enough. A modified version also says that it is modified.
