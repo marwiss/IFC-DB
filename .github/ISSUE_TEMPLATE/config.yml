@@ -1,5 +1,1 @@
 blank_issues_enabled: false
-contact_links:
-  - name: Security problem / Säkerhetsproblem
-    url: https://github.com/marwiss/IFC-DB/security/advisories/new
-    about: Reported privately, not as an issue. / Rapporteras privat, inte som ett ärende.
